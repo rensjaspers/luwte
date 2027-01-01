@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Luwte</string>
+    <string name="home_key_service">Luwte als startscherm</string>
+    <string name="home_key_service_description">Opent Luwte met de Home-knop, in plaats van het startscherm van Google. Leest geen schermen mee.</string>
+</resources>
