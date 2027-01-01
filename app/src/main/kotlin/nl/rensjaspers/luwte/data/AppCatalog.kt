@@ -23,6 +23,14 @@ class AppCatalog(private val context: Context) {
             .sortedWith(compareBy(collator) { it.label })
     }
 
+    fun findLabel(packageName: String): String {
+        try {
+            return packages.getApplicationInfo(packageName, PackageManager.ApplicationInfoFlags.of(0)).loadLabel(packages).toString()
+        } catch (_: PackageManager.NameNotFoundException) {
+            return packageName
+        }
+    }
+
     private fun createApp(info: ResolveInfo): InstalledApp {
         return InstalledApp(info.activityInfo.packageName, info.loadLabel(packages).toString())
     }

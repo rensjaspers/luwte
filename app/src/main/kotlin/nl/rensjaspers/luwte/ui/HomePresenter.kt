@@ -5,25 +5,33 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import nl.rensjaspers.luwte.data.LayoutStore
+import nl.rensjaspers.luwte.domain.ChildLock
+import nl.rensjaspers.luwte.domain.ChildTiles
 import nl.rensjaspers.luwte.domain.HomeTile
 import nl.rensjaspers.luwte.domain.InstalledApp
 import nl.rensjaspers.luwte.domain.LayoutEditor
 import nl.rensjaspers.luwte.ui.input.RemotePress
 
-class HomePresenter(private val layouts: LayoutStore, private val editor: LayoutEditor) {
+class HomePresenter(
+    private val layouts: LayoutStore,
+    private val editor: LayoutEditor,
+    private val lock: ChildLock,
+    private val childTiles: ChildTiles,
+) {
     private val current = MutableStateFlow(HomeState())
     private var apps = emptyList<InstalledApp>()
+    private var hasSources = false
     val state: StateFlow<HomeState> = current.asStateFlow()
 
     fun show(apps: List<InstalledApp>, hasSources: Boolean) {
         this.apps = apps
-        val tools = Tool.entries.filter { it != Tool.SOURCES || hasSources }
-        current.update { it.copy(tools = tools, toolIndex = it.toolIndex.coerceAtMost(tools.lastIndex)) }
+        this.hasSources = hasSources
+        arrangeTools()
         arrangeTiles()
     }
 
     fun arrangeTiles() {
-        val tiles = editor.arrangeTiles(layouts.layout.value, apps)
+        val tiles = findTiles()
         current.update {
             val index = it.tileIndex.coerceIn(0, tiles.lastIndex.coerceAtLeast(0))
             it.copy(tiles = tiles, tileIndex = index, row = findRow(it, tiles), isMoving = it.isMoving && tiles.isNotEmpty())
@@ -31,6 +39,7 @@ class HomePresenter(private val layouts: LayoutStore, private val editor: Layout
     }
 
     fun returnToStart() {
+        arrangeTools()
         arrangeTiles()
         current.update { it.copy(row = findRow(HomeState(), it.tiles), tileIndex = 0, toolIndex = 0, isMoving = false) }
     }
@@ -57,6 +66,24 @@ class HomePresenter(private val layouts: LayoutStore, private val editor: Layout
             press == RemotePress.UP && state.tiles.isNotEmpty() -> current.value = state.copy(row = HomeRow.TILES)
             else -> current.value = moveSideways(state, findStep(press))
         }
+    }
+
+    private fun arrangeTools() {
+        val tools = findTools().filter { it != Tool.SOURCES || hasSources }
+        current.update { it.copy(tools = tools, toolIndex = it.toolIndex.coerceAtMost(tools.lastIndex)) }
+    }
+
+    private fun findTools(): List<Tool> = when {
+        lock.isLocked -> listOf(Tool.SOURCES, Tool.UNLOCK)
+        lock.isEnabled -> listOf(Tool.ALL_APPS, Tool.SOURCES, Tool.SETTINGS, Tool.LOCK)
+        else -> listOf(Tool.ALL_APPS, Tool.SOURCES, Tool.SETTINGS)
+    }
+
+    private fun findTiles(): List<HomeTile> {
+        if (!lock.isLocked) {
+            return editor.arrangeTiles(layouts.layout.value, apps)
+        }
+        return childTiles.arrange(layouts.layout.value, apps.map { it.copy(isAllowed = lock.isAllowed(it.packageName)) })
     }
 
     private fun findRow(state: HomeState, tiles: List<HomeTile>): HomeRow = when {

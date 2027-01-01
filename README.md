@@ -18,6 +18,7 @@ The screenshots show test data and stand-in app banners.
 - Opens with the Home button. The Google start screen stays installed as a fallback.
 - Has a truly black background for OLED and QLED screens, and a soft one.
 - Opens HDMI inputs and the TV settings.
+- Has a child mode: the TV turns on with only the apps you allow, a code opens the rest. HDMI inputs keep working.
 - Stays away from Google TV child profiles, so a child keeps the allowed apps only.
 
 ## Without Home Assistant
@@ -28,10 +29,11 @@ Luwte is not tied to one house: the repository and the app contain no address or
 
 ## Good to know first
 
+- The child mode keeps young children out of other apps. It is not as strict as a Google child profile: apps use your own accounts and there are no time limits.
 - The interface is in Dutch only.
 - It is a personal project, made for Android 14 and used on one TCL Google TV. Other TVs are not tested.
 - There is no ready-made download. You build and sign it yourself and install it with `adb`.
-- It uses an accessibility service to handle the Home button. It cannot read what is on the screen.
+- It uses an accessibility service to handle the Home button. With a child lock it also sees which app is opened. It cannot read what is on the screen.
 
 ## Install
 

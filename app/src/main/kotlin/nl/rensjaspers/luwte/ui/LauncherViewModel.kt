@@ -11,34 +11,55 @@ import nl.rensjaspers.luwte.AppContainer
 import nl.rensjaspers.luwte.domain.InstalledApp
 import nl.rensjaspers.luwte.ui.input.RemotePress
 import nl.rensjaspers.luwte.ui.menu.OptionMenu
+import nl.rensjaspers.luwte.ui.pin.PinPresenter
 
 class LauncherViewModel(private val container: AppContainer) : ViewModel() {
-    val home = HomePresenter(container.layouts, container.layoutEditor)
+    val home = HomePresenter(container.layouts, container.layoutEditor, container.lock, container.childTiles)
     val apps = AppsPresenter(container.layouts, container.layoutEditor)
     val house = HousePresenter(container.feed)
-    private val menus = LauncherMenus(home, apps, container.opener, container.guard, container.viewer, container.appearance)
+    val pin = PinPresenter()
+    private val childLock = ChildLockPresenter(container.lock, pin)
+    private val menus = LauncherMenus(home, apps, container.opener, container.guard, container.viewer, container.appearance, childLock)
+    private var shownLock = container.lock.state.value
     private val current = MutableStateFlow(LauncherState())
     val state: StateFlow<LauncherState> = current.asStateFlow()
 
     suspend fun refreshWhileVisible() = coroutineScope {
+        launch { container.lock.state.collect { followLock() } }
         launch { loadApps() }
         launch { house.refreshContinuously() }
         Unit
     }
 
+    fun showBlocked(packageName: String) {
+        current.update { it.copy(notice = "${container.apps.findLabel(packageName)} zit op slot") }
+    }
+
     fun returnToStart() {
+        pin.cancel()
         current.value = LauncherState()
         home.returnToStart()
     }
 
     fun handle(press: RemotePress) {
         container.guard.confirmStart()
+        followLock()
         val state = current.value
         current.update { it.copy(notice = null) }
+        val question = pin.state.value
         when {
+            question != null -> pin.handle(question, press)
             state.menu != null -> handleMenu(state.menu, press)
             state.isShowingApps -> handleApps(press)
             else -> handleHome(press)
+        }
+    }
+
+    private fun followLock() {
+        val lock = container.lock.state.value
+        if (lock != shownLock) {
+            shownLock = lock
+            returnToStart()
         }
     }
 
@@ -91,7 +112,7 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
         when {
             state.isMoving -> home.stopMoving()
             state.row == HomeRow.TOOLS -> openTool(state.tools[state.toolIndex])
-            else -> state.selectedTile?.let { openApp(it.app) }
+            else -> state.selectedTile?.let { openTile(it.app) }
         }
     }
 
@@ -100,6 +121,8 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
             Tool.ALL_APPS -> openApps()
             Tool.SOURCES -> showMenu(menus.createSourceMenu(container.sources.load()))
             Tool.SETTINGS -> showMenu(menus.createSettingsMenu())
+            Tool.LOCK -> container.lock.lock()
+            Tool.UNLOCK -> childLock.askToUnlock("Code van het kinderslot") {}
         }
     }
 
@@ -115,9 +138,17 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
 
     private fun openTileMenu() {
         val state = home.state.value
-        if (state.row == HomeRow.TILES && !state.isMoving) {
+        if (state.row == HomeRow.TILES && !state.isMoving && !container.lock.isLocked) {
             state.selectedTile?.let { showMenu(menus.createTileMenu(it)) }
         }
+    }
+
+    private fun openTile(app: InstalledApp) {
+        if (app.isAllowed) {
+            openApp(app)
+            return
+        }
+        childLock.askToUnlock("Code voor ${app.label}") { openApp(app) }
     }
 
     private fun openApp(app: InstalledApp) {
