@@ -51,12 +51,7 @@ class LauncherMenus(
         if (!viewer.hasProfiles()) {
             return emptyList()
         }
-        return listOf(MenuOption("Wissel van profiel") { openProfileChooser() })
-    }
-
-    private fun openProfileChooser() {
-        viewer.recordChoosing()
-        opener.openProfileChooser()
+        return listOf(MenuOption("Wissel van profiel") { viewer.recordChoosing() })
     }
 
     private fun openOtherHome() {

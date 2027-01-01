@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.refreshWhileVisible() } }
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { leaveWhenChildWatches() } }
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { giveWayToChooser() } }
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { confirmStart() } }
         setContent {
             val isPureBlack by container.appearance.isPureBlack.collectAsStateWithLifecycle()
@@ -46,6 +47,10 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         container.guard.endOtherHomeVisit()
+    }
+
+    private suspend fun giveWayToChooser() {
+        container.viewer.isChoosing.filter { it }.collect { container.opener.openProfileChooser() }
     }
 
     private suspend fun leaveWhenChildWatches() {

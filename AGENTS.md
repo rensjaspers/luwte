@@ -35,9 +35,14 @@ the parent code belong to Google, so Luwte stays away completely while a child i
 - `ViewerGuard` only lets Luwte take the Home key after the Google home screen of an adult was seen. It starts closed, closes when the
   profile chooser opens or a child profile starts.
 - `SystemProfiles` sees a child when another profile runs or when Google has suspended Luwte. That also holds right after a restart.
-- `ViewerWatcher` waits 2.5 seconds before it trusts the Google home screen. Google shows that screen briefly before it opens the
-  chooser and about half a second before it starts the chosen profile. During that wait the service also receives window events of
-  other apps, so that opening an app cancels the wait.
+- `ViewerWatcher` waits before it trusts the Google home screen: Google shows that screen briefly before it opens the chooser
+  (up to 0.25 s later) and before it starts the chosen child profile (0.43 s later). 0.5 s for a known adult, 1.2 s after a choice,
+  2.5 s just after a restart. `HomeCheck` holds the rules. Opening an app cancels the wait; for that the service receives window
+  events of all apps while it waits.
+- `HomeCover` hides the Google home screen behind plain black during that wait. It never covers a child's start screen for longer
+  than three seconds and always removes itself.
+- After a long standby Google asks again who is watching. Luwte must not cover that: `MainActivity` opens the chooser again whenever
+  it is in front while a choice is pending.
 - Google suspends every app that is not allowed, Luwte included. Luwte must not be installed inside the child profiles.
 
 Without other profiles on the TV none of this applies.

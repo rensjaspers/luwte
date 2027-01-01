@@ -8,19 +8,21 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import nl.rensjaspers.luwte.LuwteApplication
+import nl.rensjaspers.luwte.MainActivity
 
 class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
     private val container by lazy { (application as LuwteApplication).container }
     private val handler = Handler(Looper.getMainLooper())
     private val openQuickPanel = Runnable { handleHold() }
     private val watcher by lazy { ViewerWatcher(this, container.viewer, this) }
+    private val cover by lazy { HomeCover(this) }
     private var otherHome: ComponentName? = null
     private var isHomeDown = false
     private var isHoldHandled = false
 
     override fun onServiceConnected() {
         otherHome = container.otherHome.find()
-        onCheckingChanged(false)
+        watchPackages(findUsualPackages())
         watcher.start()
         if (SystemClock.elapsedRealtime() < JUST_BOOTED_MS && container.viewer.isAdult()) {
             replaceOtherHome()
@@ -29,7 +31,7 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode != KeyEvent.KEYCODE_HOME) {
-            return false
+            return cover.isShown && event.keyCode in CONFIRM_KEYS
         }
         if (event.action == KeyEvent.ACTION_DOWN) {
             return handleDown(event)
@@ -48,12 +50,22 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
         }
     }
 
-    override fun onCheckingChanged(isChecking: Boolean) {
-        val onlyOtherHome = arrayOf(otherHome?.packageName ?: packageName)
-        serviceInfo = serviceInfo.apply { packageNames = onlyOtherHome.takeUnless { isChecking } }
+    override fun onCheckStarted(canCover: Boolean) {
+        watchPackages(null)
+        if (canCover) {
+            cover.show()
+        }
+    }
+
+    override fun onOtherHomeNeeded() = cover.hide()
+
+    override fun onCheckStopped() {
+        cover.hide()
+        watchPackages(findUsualPackages())
     }
 
     override fun onAdultConfirmed() {
+        watchPackages(findUsualPackages())
         container.guard.endOtherHomeVisit()
         replaceOtherHome()
     }
@@ -63,6 +75,7 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
     override fun onDestroy() {
         handler.removeCallbacks(openQuickPanel)
         watcher.stop()
+        cover.hide()
         super.onDestroy()
     }
 
@@ -81,7 +94,9 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
             handler.postDelayed(openQuickPanel, HOLD_MS)
             return
         }
-        watcher.handleUnclaimedHomeKey()
+        if (container.guard.canTakeHomeKey()) {
+            watcher.handleUnclaimedHomeKey()
+        }
     }
 
     private fun handleUp(event: KeyEvent): Boolean {
@@ -103,17 +118,28 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
 
     private fun handleOpenedApp(event: AccessibilityEvent) {
         val openedPackage = event.packageName?.toString() ?: return
-        if (container.opener.isTvApp(openedPackage)) {
-            watcher.handleOpenedApp()
+        val isOpened = event.className == MainActivity::class.java.name || openedPackage != packageName
+        if (isOpened && container.opener.isTvApp(openedPackage)) {
+            watcher.stopChecking()
         }
     }
 
     private fun handleOtherHome() {
-        if (container.viewer.isAdult()) {
-            replaceOtherHome()
+        val isVisit = container.viewer.isAdult() && !container.guard.canReplaceOtherHome()
+        if (isVisit || !container.guard.canTakeHomeKey()) {
             return
         }
-        watcher.handleHome()
+        if (container.viewer.hasProfiles()) {
+            watcher.handleHome()
+            return
+        }
+        replaceOtherHome()
+    }
+
+    private fun findUsualPackages(): Array<String> = arrayOf(otherHome?.packageName ?: packageName, packageName)
+
+    private fun watchPackages(packages: Array<String>?) {
+        serviceInfo = serviceInfo.apply { packageNames = packages }
     }
 
     private fun replaceOtherHome() {
@@ -128,6 +154,7 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
     }
 
     private companion object {
+        val CONFIRM_KEYS = setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER)
         const val HOLD_MS = 600L
         const val JUST_BOOTED_MS = 180_000L
     }
