@@ -62,6 +62,8 @@ Luwte fetches one address every 20 seconds while it is visible. Anything that an
 }
 ```
 
+Your side decides what appears. Luwte knows no devices: the dishwasher and vacuum in the screenshots are just lines somebody sent. Without lines there is no panel, so send only what matters right now.
+
 - `headline` appears below the date. At most four items are shown.
 - `level`: `alert`, `active` or `info`.
 - `icon`: `alert`, `washer`, `dishwasher`, `vacuum`, `doorbell`, `energy`, `sun` or `climate`. Others show a house.
@@ -73,6 +75,6 @@ Tell the TV where to look:
 
 The key travels over plain HTTP unless you use an `https` address, so make one key just for this.
 
-## Licence of the font
+## Licence
 
-Nunito, [SIL Open Font License](licenses/Nunito-OFL.txt).
+[MIT](LICENSE). The font Nunito has its own licence, the [SIL Open Font License](licenses/Nunito-OFL.txt).
