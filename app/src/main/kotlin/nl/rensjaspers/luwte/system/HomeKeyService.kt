@@ -61,19 +61,18 @@ class HomeKeyService : AccessibilityService() {
         }
         isHomeDown = container.guard.canTakeHomeKey() && container.viewer.isAdult()
         isHoldHandled = false
-        if (isHomeDown) {
-            handler.postDelayed(openQuickPanel, HOLD_MS)
-            return true
+        when {
+            isHomeDown -> handler.postDelayed(openQuickPanel, HOLD_MS)
+            else -> watcher.handleUnclaimedHomeKey()
         }
-        watcher.handleUnclaimedHomeKey()
-        return false
+        return isHomeDown
     }
 
     private fun handleUp(event: KeyEvent): Boolean {
         handler.removeCallbacks(openQuickPanel)
         val wasHomeDown = isHomeDown
         isHomeDown = false
-        if (wasHomeDown && !isHoldHandled && !event.isCanceled) {
+        if (wasHomeDown && !isHoldHandled && !event.isCanceled && container.viewer.isAdult()) {
             startLuwte()
         }
         return wasHomeDown
@@ -81,7 +80,9 @@ class HomeKeyService : AccessibilityService() {
 
     private fun handleHold() {
         isHoldHandled = true
-        container.opener.openQuickPanel()
+        if (container.viewer.isAdult()) {
+            container.opener.openQuickPanel()
+        }
     }
 
     private fun handleOtherHome() {

@@ -6,53 +6,44 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ViewerGuardTest {
-    private class FakeMemory : ViewerMemory {
-        override var isRestricted = false
-    }
-
-    private class FakeProfiles(var exists: Boolean = true, var active: Boolean = false) : ViewerProfiles {
+    private class FakeProfiles(var exists: Boolean = true, var childActive: Boolean = false) : ViewerProfiles {
         override fun hasAny() = exists
-        override fun isAnyActive() = active
+        override fun isChildActive() = childActive
     }
 
-    private val memory = FakeMemory()
     private val profiles = FakeProfiles()
-    private val viewer = ViewerGuard(memory, profiles)
+    private val viewer = ViewerGuard(profiles)
 
     @Test
     fun `treats a TV without other profiles as an adult TV`() {
         profiles.exists = false
-        memory.isRestricted = true
         assertTrue(viewer.isAdult())
-        assertEquals(HomeCheck.ADULT, viewer.checkHome())
     }
 
     @Test
     fun `stays away until an adult home screen was seen`() {
         assertFalse(viewer.isAdult())
-        assertEquals(HomeCheck.ADULT, viewer.checkHome())
+        assertTrue(viewer.confirmAdult())
         assertTrue(viewer.isAdult())
         viewer.recordChoosing()
         assertFalse(viewer.isAdult())
     }
 
     @Test
-    fun `stays away as soon as a child profile runs`() {
-        viewer.checkHome()
-        profiles.active = true
+    fun `stays away as soon as a child profile is active`() {
+        viewer.confirmAdult()
+        profiles.childActive = true
         assertFalse(viewer.isAdult())
-        assertEquals(HomeCheck.UNDECIDED, viewer.checkHome())
+        assertFalse(viewer.confirmAdult())
     }
 
     @Test
-    fun `only the chooser ends a child visit, also after a restart`() {
-        viewer.recordRestricted()
-        val restarted = ViewerGuard(memory, profiles)
-        assertEquals(HomeCheck.RESTRICTED, restarted.checkHome())
-        assertFalse(restarted.isAdult())
-        restarted.recordChoosing()
-        assertEquals(HomeCheck.ADULT, restarted.checkHome())
-        assertTrue(restarted.isAdult())
-        assertFalse(memory.isRestricted)
+    fun `needs a new confirmation after every child visit`() {
+        viewer.confirmAdult()
+        repeat(2) { viewer.recordChild() }
+        assertEquals(2, viewer.childVisits.value)
+        assertFalse(viewer.isAdult())
+        assertTrue(viewer.confirmAdult())
+        assertTrue(viewer.isAdult())
     }
 }

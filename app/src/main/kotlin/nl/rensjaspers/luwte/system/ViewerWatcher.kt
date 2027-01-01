@@ -6,24 +6,31 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Handler
 import android.os.Looper
-import nl.rensjaspers.luwte.domain.HomeCheck
 import nl.rensjaspers.luwte.domain.ViewerGuard
 
 class ViewerWatcher(private val context: Context, private val viewer: ViewerGuard, private val onAdult: () -> Unit) {
     private val handler = Handler(Looper.getMainLooper())
     private val check = Runnable { checkHome() }
     private var checksLeft = 0
+    private var isStarted = false
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = handleProfileStart()
     }
 
     fun start() {
+        if (isStarted) {
+            return
+        }
+        isStarted = true
         context.registerReceiver(receiver, IntentFilter(Intent.ACTION_PROFILE_ACCESSIBLE), Context.RECEIVER_NOT_EXPORTED)
     }
 
     fun stop() {
         handler.removeCallbacks(check)
-        context.unregisterReceiver(receiver)
+        if (isStarted) {
+            isStarted = false
+            context.unregisterReceiver(receiver)
+        }
     }
 
     fun handleChooser() {
@@ -45,15 +52,15 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
 
     private fun handleProfileStart() {
         handler.removeCallbacks(check)
-        viewer.recordRestricted()
+        viewer.recordChild()
     }
 
     private fun checkHome() {
-        when (viewer.checkHome()) {
-            HomeCheck.ADULT -> onAdult()
-            HomeCheck.UNDECIDED -> checkAgain()
-            HomeCheck.RESTRICTED -> Unit
+        if (viewer.confirmAdult()) {
+            onAdult()
+            return
         }
+        checkAgain()
     }
 
     private fun checkAgain() {
@@ -62,7 +69,7 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
             scheduleCheck(RECHECK_MS)
             return
         }
-        viewer.recordRestricted()
+        viewer.recordChild()
     }
 
     private fun scheduleCheck(delayMs: Long) {

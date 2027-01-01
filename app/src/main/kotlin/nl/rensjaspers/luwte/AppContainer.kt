@@ -10,7 +10,6 @@ import nl.rensjaspers.luwte.data.HouseFeedClient
 import nl.rensjaspers.luwte.data.LayoutStore
 import nl.rensjaspers.luwte.data.SourceCatalog
 import nl.rensjaspers.luwte.data.TakeoverStore
-import nl.rensjaspers.luwte.data.ViewerStore
 import nl.rensjaspers.luwte.domain.LayoutEditor
 import nl.rensjaspers.luwte.domain.TakeoverGuard
 import nl.rensjaspers.luwte.domain.ViewerGuard
@@ -29,7 +28,7 @@ class AppContainer(context: Context) {
     val artwork = ArtworkLoader(context)
     val sources = SourceCatalog(context)
     val guard = TakeoverGuard(TakeoverStore(context))
-    val viewer = ViewerGuard(ViewerStore(context), SystemProfiles(context))
+    val viewer = ViewerGuard(SystemProfiles(context))
     val otherHome = OtherHome(context)
     val opener = AppOpener(context, otherHome)
 }

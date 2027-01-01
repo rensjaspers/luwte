@@ -33,10 +33,11 @@ Google TV runs a child profile as a separate Android profile next to the owner. 
 the parent code belong to Google, so Luwte stays away completely while a child is watching:
 
 - `ViewerGuard` only lets Luwte take the Home key after the Google home screen of an adult was seen. It starts closed, closes when the
-  profile chooser opens or a child profile starts, and remembers a child visit across restarts.
+  profile chooser opens or a child profile starts.
+- `SystemProfiles` sees a child when another profile runs or when Google has suspended Luwte. That also holds right after a restart.
 - `ViewerWatcher` waits 2.5 seconds before it trusts the Google home screen. Google shows that screen briefly before it opens the
   chooser and about half a second before it starts the chosen profile.
-- Google also suspends every app that is not allowed, Luwte included. Luwte must not be installed inside the child profiles.
+- Google suspends every app that is not allowed, Luwte included. Luwte must not be installed inside the child profiles.
 
 Without other profiles on the TV none of this applies.
 

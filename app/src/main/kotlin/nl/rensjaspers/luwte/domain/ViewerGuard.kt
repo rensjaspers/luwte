@@ -3,63 +3,45 @@ package nl.rensjaspers.luwte.domain
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-
-interface ViewerMemory {
-    var isRestricted: Boolean
-}
+import kotlinx.coroutines.flow.update
 
 interface ViewerProfiles {
     fun hasAny(): Boolean
-    fun isAnyActive(): Boolean
+    fun isChildActive(): Boolean
 }
 
-enum class HomeCheck { ADULT, UNDECIDED, RESTRICTED }
-
-class ViewerGuard(private val memory: ViewerMemory, private val profiles: ViewerProfiles) {
-    private val restriction = MutableStateFlow(memory.isRestricted)
+class ViewerGuard(private val profiles: ViewerProfiles) {
+    private val visits = MutableStateFlow(0)
     private var isAdultConfirmed = false
 
-    val isRestricted: StateFlow<Boolean> = restriction.asStateFlow()
+    val childVisits: StateFlow<Int> = visits.asStateFlow()
 
     var isChoosing = false
         private set
 
-    fun isAdult(): Boolean = !profiles.hasAny() || (isAdultConfirmed && !profiles.isAnyActive())
-
-    fun isProfileActive(): Boolean = profiles.isAnyActive()
-
     fun hasProfiles(): Boolean = profiles.hasAny()
+
+    fun isChildActive(): Boolean = profiles.isChildActive()
+
+    fun isAdult(): Boolean = !profiles.hasAny() || (isAdultConfirmed && !profiles.isChildActive())
 
     fun recordChoosing() {
         isChoosing = true
         isAdultConfirmed = false
     }
 
-    fun recordRestricted() {
+    fun recordChild() {
         isChoosing = false
         isAdultConfirmed = false
-        storeRestriction(true)
+        visits.update { it + 1 }
     }
 
-    fun checkHome(): HomeCheck {
-        if (profiles.isAnyActive()) {
-            return HomeCheck.UNDECIDED
+    fun confirmAdult(): Boolean {
+        if (profiles.isChildActive()) {
+            return false
         }
-        if (profiles.hasAny() && memory.isRestricted && !isChoosing) {
-            return HomeCheck.RESTRICTED
-        }
-        confirmAdult()
-        return HomeCheck.ADULT
-    }
-
-    private fun confirmAdult() {
         isChoosing = false
         isAdultConfirmed = true
-        storeRestriction(false)
-    }
-
-    private fun storeRestriction(isRestricted: Boolean) {
-        memory.isRestricted = isRestricted
-        restriction.value = isRestricted
+        return true
     }
 }

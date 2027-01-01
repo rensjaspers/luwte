@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.refreshWhileVisible() } }
-        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { leaveWhenRestricted() } }
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { leaveWhenChildWatches() } }
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { confirmStart() } }
         setContent {
             val isPureBlack by container.appearance.isPureBlack.collectAsStateWithLifecycle()
@@ -48,8 +48,8 @@ class MainActivity : ComponentActivity() {
         container.guard.endOtherHomeVisit()
     }
 
-    private suspend fun leaveWhenRestricted() {
-        container.viewer.isRestricted.filter { container.viewer.isProfileActive() }.first()
+    private suspend fun leaveWhenChildWatches() {
+        container.viewer.childVisits.filter { container.viewer.isChildActive() }.first()
         container.opener.openOtherHome()
         finish()
     }
