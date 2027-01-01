@@ -32,4 +32,4 @@ Instellingen contains the profile chooser (only when the TV has other profiles),
 
 ## Profiles
 
-The TV asks who is watching, as before. Luwte appears about three seconds after an adult was chosen. In a child profile Luwte never appears: the child gets the start screen of Google with the allowed apps, and Home stays there. Leaving it asks for the parent code.
+The TV asks who is watching, as before. After an adult was chosen the screen is black for about a second and then Luwte appears; the Google start screen is not shown in between. After a long standby the TV asks again, and Luwte never covers that question. In a child profile Luwte never appears: the child gets the start screen of Google with the allowed apps, and Home stays there. Leaving it asks for the parent code.

@@ -12,12 +12,11 @@ interface ViewerProfiles {
 
 class ViewerGuard(private val profiles: ViewerProfiles) {
     private val visits = MutableStateFlow(0)
+    private val choosing = MutableStateFlow(false)
     private var isAdultConfirmed = false
 
     val childVisits: StateFlow<Int> = visits.asStateFlow()
-
-    var isChoosing = false
-        private set
+    val isChoosing: StateFlow<Boolean> = choosing.asStateFlow()
 
     fun hasProfiles(): Boolean = profiles.hasAny()
 
@@ -26,12 +25,12 @@ class ViewerGuard(private val profiles: ViewerProfiles) {
     fun isAdult(): Boolean = !profiles.isChildActive() && (isAdultConfirmed || !profiles.hasAny())
 
     fun recordChoosing() {
-        isChoosing = true
+        choosing.value = true
         isAdultConfirmed = false
     }
 
     fun recordChild() {
-        isChoosing = false
+        choosing.value = false
         isAdultConfirmed = false
         visits.update { it + 1 }
     }
@@ -40,7 +39,7 @@ class ViewerGuard(private val profiles: ViewerProfiles) {
         if (profiles.isChildActive()) {
             return false
         }
-        isChoosing = false
+        choosing.value = false
         isAdultConfirmed = true
         return true
     }
