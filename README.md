@@ -18,6 +18,7 @@ The screenshots show test data and stand-in app banners.
 - Opens with the Home button. The Google start screen stays installed as a fallback.
 - Has a truly black background for OLED and QLED screens, and a soft one.
 - Opens HDMI inputs and the TV settings.
+- Stays away from Google TV child profiles, so a child keeps the allowed apps only.
 
 ## Without Home Assistant
 
