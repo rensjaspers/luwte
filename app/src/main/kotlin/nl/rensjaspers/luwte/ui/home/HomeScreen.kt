@@ -17,8 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import nl.rensjaspers.luwte.data.ArtworkLoader
-import nl.rensjaspers.luwte.domain.HomeTile
-import nl.rensjaspers.luwte.ui.HomeRow
 import nl.rensjaspers.luwte.ui.HomeState
 import nl.rensjaspers.luwte.ui.HouseState
 import nl.rensjaspers.luwte.ui.components.AppTile
@@ -47,17 +45,9 @@ private fun TileRow(state: HomeState, artwork: ArtworkLoader) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.tileGap),
     ) {
         itemsIndexed(state.tiles, key = { _, tile -> tile.app.packageName }) { index, tile ->
-            val isFocused = state.row == HomeRow.TILES && index == state.tileIndex
-            AppTile(tile.app, findCaption(state, tile, isFocused), isFocused, artwork)
+            AppTile(tile.app, state.createCaption(index), state.isFocused(index), artwork)
         }
     }
-}
-
-private fun findCaption(state: HomeState, tile: HomeTile, isFocused: Boolean): String {
-    if (state.isMoving && isFocused) {
-        return "◀  verplaats  ▶"
-    }
-    return tile.app.label
 }
 
 private const val LAST_VISIBLE = 4

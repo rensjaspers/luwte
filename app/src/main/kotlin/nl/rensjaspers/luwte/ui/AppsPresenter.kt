@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import nl.rensjaspers.luwte.data.LayoutStore
+import nl.rensjaspers.luwte.domain.HomeTile
 import nl.rensjaspers.luwte.domain.InstalledApp
 import nl.rensjaspers.luwte.domain.LayoutEditor
 import nl.rensjaspers.luwte.ui.input.RemotePress
@@ -16,30 +17,33 @@ class AppsPresenter(private val layouts: LayoutStore, private val editor: Layout
 
     fun show(apps: List<InstalledApp>) {
         current.update { it.copy(apps = apps, selected = it.selected.coerceIn(0, apps.lastIndex.coerceAtLeast(0))) }
-        updatePinned()
+        arrangeTiles()
     }
 
     fun returnToTop() {
         current.update { it.copy(selected = 0) }
-        updatePinned()
+        arrangeTiles()
     }
 
     fun togglePin(app: InstalledApp) {
         val layout = layouts.layout.value
-        val shortcut = layout.shortcuts.find { app.packageName in it.packages }
-        if (shortcut == null) {
+        val tile = findTile(app)
+        if (tile == null) {
             layouts.save(editor.add(layout, app.packageName))
         } else {
-            layouts.save(editor.remove(layout, shortcut))
+            layouts.save(editor.remove(layout, tile.shortcut))
         }
-        updatePinned()
+        arrangeTiles()
     }
+
+    fun isPinned(app: InstalledApp): Boolean = findTile(app) != null
 
     fun move(press: RemotePress) = current.update { it.copy(selected = findTarget(it, press)) }
 
-    private fun updatePinned() {
-        val pinned = layouts.layout.value.shortcuts.flatMap { it.packages }.toSet()
-        current.update { it.copy(pinned = pinned) }
+    private fun findTile(app: InstalledApp): HomeTile? = current.value.tiles.find { it.app == app }
+
+    private fun arrangeTiles() {
+        current.update { it.copy(tiles = editor.arrangeTiles(layouts.layout.value, it.apps)) }
     }
 
     private fun findTarget(state: AppsState, press: RemotePress): Int {

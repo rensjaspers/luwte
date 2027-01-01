@@ -11,7 +11,7 @@ Luwte ("shelter from the wind") is a private start screen for one family's Andro
 
 ## Rules
 
-- Nothing on the screen asks for attention unless something at home needs it. No recommendations, no artwork from apps, no sound, no moving background.
+- Nothing on the screen asks for attention unless something at home needs it. No recommendations, no posters or previews, no sound, no moving background. Tiles show only the banner of the app itself.
 - All interface text is Dutch and readable from 3 m.
 - Exactly one thing has focus: white outline or white fill. Lists do not wrap.
 - OK does the obvious thing. Holding OK (0.6 s) opens a menu and never also triggers OK. The menu key does the same.
@@ -19,10 +19,10 @@ Luwte ("shelter from the wind") is a private start screen for one family's Andro
 
 ## Start screen
 
-Clock, date and weather on the left. On the right at most four lines about the house, most urgent first. Amber means someone has to do something, green means something is running, grey is information. No lines: no panel.
+Clock, date and weather on the left. On the right at most four lines about the house, most urgent first; the rest stays hidden. Amber means someone has to do something, green means something is running, grey is information. No lines: no panel.
 Below: five tiles at a time, then Alle apps, Bronnen (only when the TV has HDMI inputs) and Instellingen.
 Holding OK on a tile: move it, take it off, or choose which app it opens when there are several. The first tile prefers Kijkkast and uses the Jellyfin app until Kijkkast is installed.
-Alle apps lists every TV app. Holding OK puts one on the start screen.
+Alle apps lists every TV app. Holding OK puts one on the start screen or takes it off.
 
 ## Home key
 

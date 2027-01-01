@@ -36,17 +36,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        container.guard.confirmStart()
         viewModel.returnToStart()
     }
 
     override fun onResume() {
         super.onResume()
         container.guard.endOtherHomeVisit()
-    }
-
-    override fun onPause() {
-        container.guard.confirmStart()
-        super.onPause()
     }
 
     private suspend fun confirmStart() {

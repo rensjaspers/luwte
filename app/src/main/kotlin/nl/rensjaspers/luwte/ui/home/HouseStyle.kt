@@ -10,9 +10,11 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LocalLaundryService
 import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import nl.rensjaspers.luwte.ui.theme.Palette
 
-object HouseIcons {
+object HouseStyle {
     private val icons = mapOf(
         "alert" to Icons.Rounded.ErrorOutline,
         "washer" to Icons.Rounded.LocalLaundryService,
@@ -24,5 +26,11 @@ object HouseIcons {
         "climate" to Icons.Rounded.Thermostat,
     )
 
-    fun find(name: String): ImageVector = icons[name] ?: Icons.Rounded.Home
+    fun findIcon(name: String): ImageVector = icons[name] ?: Icons.Rounded.Home
+
+    fun findColor(level: String): Color = when (level) {
+        "alert" -> Palette.alert
+        "active" -> Palette.active
+        else -> Palette.muted
+    }
 }

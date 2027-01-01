@@ -32,6 +32,7 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun handle(press: RemotePress) {
+        container.guard.confirmStart()
         val state = current.value
         current.update { it.copy(notice = null) }
         when {
@@ -63,7 +64,7 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
         when (press) {
             RemotePress.BACK -> closeApps()
             RemotePress.OK -> apps.selectedApp?.let(::openApp)
-            RemotePress.HOLD_OK -> apps.selectedApp?.let { showMenu(menus.createAppMenu(it, it.packageName in apps.state.value.pinned)) }
+            RemotePress.HOLD_OK -> apps.selectedApp?.let { showMenu(menus.createAppMenu(it, apps.isPinned(it))) }
             else -> apps.move(press)
         }
     }

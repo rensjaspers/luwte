@@ -29,16 +29,25 @@ object Palette {
     val scrim = Color(0xB3000000)
 }
 
-data class Surfaces(val backdrop: Brush, val raised: Color, val menu: Color)
+data class Surfaces(val backdrop: Brush, val raised: Color, val menu: Color) {
+    companion object {
+        private val soft = Surfaces(
+            backdrop = Brush.verticalGradient(listOf(Color(0xFF1C2A33), Palette.background, Color(0xFF0B0F14))),
+            raised = Color(0x14FFFFFF),
+            menu = Color(0xFF1B242E),
+        )
+        private val black = Surfaces(backdrop = SolidColor(Color.Black), raised = Color.Transparent, menu = Color(0xFF141414))
 
-private val softSurfaces = Surfaces(
-    backdrop = Brush.verticalGradient(listOf(Color(0xFF1C2A33), Palette.background, Color(0xFF0B0F14))),
-    raised = Color(0x14FFFFFF),
-    menu = Color(0xFF1B242E),
-)
-private val blackSurfaces = Surfaces(backdrop = SolidColor(Color.Black), raised = Color.Transparent, menu = Color(0xFF141414))
+        fun choose(isPureBlack: Boolean): Surfaces {
+            if (isPureBlack) {
+                return black
+            }
+            return soft
+        }
+    }
+}
 
-val LocalSurfaces = staticCompositionLocalOf { blackSurfaces }
+val LocalSurfaces = staticCompositionLocalOf { Surfaces.choose(isPureBlack = true) }
 
 object Spacing {
     val screenHorizontal = 48.dp
@@ -48,32 +57,22 @@ object Spacing {
     val tileHeight = 90.dp
 }
 
-@OptIn(ExperimentalTextApi::class)
-private fun createFont(weight: Int) = Font(
-    R.font.nunito,
-    FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-)
-
-private val nunito = FontFamily(createFont(300), createFont(500), createFont(700))
-
 object TextStyles {
+    private val nunito = FontFamily(createFont(300), createFont(500), createFont(700))
     val clock = TextStyle(fontFamily = nunito, fontWeight = FontWeight(300), fontSize = 84.sp, lineHeight = 88.sp, fontFeatureSettings = "tnum")
     val title = TextStyle(fontFamily = nunito, fontWeight = FontWeight(700), fontSize = 22.sp, lineHeight = 28.sp)
     val body = TextStyle(fontFamily = nunito, fontWeight = FontWeight(500), fontSize = 19.sp, lineHeight = 24.sp)
     val label = TextStyle(fontFamily = nunito, fontWeight = FontWeight(700), fontSize = 16.sp, lineHeight = 20.sp)
+
+    @OptIn(ExperimentalTextApi::class)
+    private fun createFont(weight: Int): Font {
+        return Font(R.font.nunito, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
+    }
 }
 
 @Composable
 fun LuwteTheme(isPureBlack: Boolean, content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = darkColorScheme(onBackground = Palette.text, onSurface = Palette.text)) {
-        CompositionLocalProvider(LocalSurfaces provides findSurfaces(isPureBlack), content)
+        CompositionLocalProvider(LocalSurfaces provides Surfaces.choose(isPureBlack), content)
     }
-}
-
-private fun findSurfaces(isPureBlack: Boolean): Surfaces {
-    if (isPureBlack) {
-        return blackSurfaces
-    }
-    return softSurfaces
 }

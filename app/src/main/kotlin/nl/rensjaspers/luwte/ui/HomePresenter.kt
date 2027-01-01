@@ -31,8 +31,8 @@ class HomePresenter(private val layouts: LayoutStore, private val editor: Layout
     }
 
     fun returnToStart() {
-        current.update { it.copy(row = HomeRow.TILES, tileIndex = 0, toolIndex = 0, isMoving = false) }
         arrangeTiles()
+        current.update { it.copy(row = findRow(HomeState(), it.tiles), tileIndex = 0, toolIndex = 0, isMoving = false) }
     }
 
     fun startMoving() = current.update { it.copy(isMoving = true) }

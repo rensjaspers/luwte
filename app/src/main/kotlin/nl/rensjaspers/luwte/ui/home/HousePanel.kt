@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
@@ -26,7 +25,7 @@ import nl.rensjaspers.luwte.ui.theme.TextStyles
 fun HousePanel(state: HouseState) {
     val items = state.feed?.items.orEmpty()
     if (state.isUnreachable) {
-        PanelNote("Geen verbinding met Home Assistant")
+        Text("Geen verbinding met Home Assistant", style = TextStyles.label, color = Palette.muted)
         return
     }
     if (items.isEmpty()) {
@@ -37,35 +36,21 @@ fun HousePanel(state: HouseState) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items.take(MAX_ITEMS).forEach { HouseRow(it) }
-        if (items.size > MAX_ITEMS) {
-            PanelNote("en nog ${items.size - MAX_ITEMS}")
-        }
     }
 }
 
 @Composable
 private fun HouseRow(item: HouseItem) {
-    val color = findColor(item.level)
+    val color = HouseStyle.findColor(item.level)
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Icon(HouseIcons.find(item.icon), contentDescription = null, Modifier.size(24.dp), tint = color)
+        Icon(HouseStyle.findIcon(item.icon), contentDescription = null, Modifier.size(24.dp), tint = color)
         Column {
             Text(item.title, style = TextStyles.body, color = Palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (item.text.isNotEmpty()) {
-                Text(item.text, style = TextStyles.label, color = Palette.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(item.text, style = TextStyles.label, color = Palette.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
-}
-
-@Composable
-private fun PanelNote(text: String) {
-    Text(text, style = TextStyles.label, color = Palette.muted)
-}
-
-private fun findColor(level: String): Color = when (level) {
-    "alert" -> Palette.alert
-    "active" -> Palette.active
-    else -> Palette.muted
 }
 
 private const val MAX_ITEMS = 4

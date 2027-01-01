@@ -15,22 +15,22 @@ class HousePresenter(private val client: HouseFeedClient) {
     suspend fun refreshContinuously() {
         var failures = 0
         while (currentCoroutineContext().isActive) {
-            val feed = client.load()
-            if (feed != null) {
-                failures = 0
-                current.value = HouseState(feed)
-            } else {
-                failures += 1
-                showFailure(failures)
-            }
+            failures = refresh(failures)
             delay(findPause(failures))
         }
     }
 
-    private fun showFailure(failures: Int) {
+    private suspend fun refresh(earlierFailures: Int): Int {
+        val feed = client.load()
+        if (feed != null) {
+            current.value = HouseState(feed)
+            return 0
+        }
+        val failures = earlierFailures + 1
         if (failures >= FAILURES_BEFORE_NOTICE && client.isConfigured()) {
             current.value = HouseState(isUnreachable = true)
         }
+        return failures
     }
 
     private fun findPause(failures: Int): Long {

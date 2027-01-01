@@ -11,7 +11,10 @@ class ConnectionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val url = intent.getStringExtra("url") ?: return
         val key = intent.getStringExtra("key") ?: return
-        (context.applicationContext as LuwteApplication).container.connections.save(HouseConnection(url, key))
-        resultCode = Activity.RESULT_OK
+        val connection = HouseConnection(url, key)
+        if (connection.isValid()) {
+            (context.applicationContext as LuwteApplication).container.connections.save(connection)
+            resultCode = Activity.RESULT_OK
+        }
     }
 }

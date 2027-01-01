@@ -19,7 +19,7 @@ class HomeKeyService : AccessibilityService() {
 
     override fun onServiceConnected() {
         otherHome = container.otherHome.find()
-        serviceInfo = serviceInfo.apply { packageNames = listOfNotNull(otherHome?.packageName).toTypedArray() }
+        serviceInfo = serviceInfo.apply { packageNames = arrayOf(otherHome?.packageName ?: packageName) }
         if (SystemClock.elapsedRealtime() < JUST_BOOTED_MS && container.guard.canReplaceOtherHome()) {
             startLuwte()
         }

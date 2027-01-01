@@ -33,8 +33,9 @@ The setting survives restarts and app updates. A system update can switch it off
 
 Luwte shows what `GET /api/luwte` returns and has no other access. The `luwte` integration and `packages/luwte.yaml` in the
 Home Assistant configuration repository decide which lines appear. Adding or changing a line needs no new app version.
-Levels: `alert`, `active`, `info`. Icon names are in `HouseIcons`.
-The address and key are sent to the TV once and are not part of the app or this repository. The receiver only accepts adb.
+Levels: `alert`, `active`, `info`. Icon names are in `HouseStyle`.
+The address and key are sent to the TV once and are not part of the app or this repository. The receiver requires the `DUMP` permission, which adb has and normal apps cannot get.
+The feed travels over plain HTTP on the home network, like the rest of Home Assistant there. The key only opens those lines.
 
 ## Build and test
 

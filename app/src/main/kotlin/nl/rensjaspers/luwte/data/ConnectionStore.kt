@@ -3,7 +3,9 @@ package nl.rensjaspers.luwte.data
 import android.content.Context
 import androidx.core.content.edit
 
-data class HouseConnection(val url: String, val key: String)
+data class HouseConnection(val url: String, val key: String) {
+    fun isValid(): Boolean = url.startsWith("http://") || url.startsWith("https://")
+}
 
 class ConnectionStore(context: Context) {
     private val preferences = context.getSharedPreferences("connection", Context.MODE_PRIVATE)

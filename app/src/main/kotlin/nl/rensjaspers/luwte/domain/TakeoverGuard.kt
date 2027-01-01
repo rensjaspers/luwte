@@ -32,7 +32,9 @@ class TakeoverGuard(private val memory: TakeoverMemory) {
     }
 
     fun confirmStart() {
-        memory.unconfirmedStarts = 0
+        if (memory.unconfirmedStarts > 0) {
+            memory.unconfirmedStarts = 0
+        }
     }
 
     private companion object {

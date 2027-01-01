@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import nl.rensjaspers.luwte.ui.theme.FocusStyle
 import nl.rensjaspers.luwte.ui.theme.LocalSurfaces
 import nl.rensjaspers.luwte.ui.theme.Palette
 import nl.rensjaspers.luwte.ui.theme.TextStyles
@@ -46,29 +47,16 @@ fun MenuPanel(menu: OptionMenu) {
 
 @Composable
 private fun MenuRow(option: MenuOption, isFocused: Boolean) {
+    val style = FocusStyle(isFocused)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(findFill(isFocused)).heightIn(min = 48.dp).padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(style.findFill(Color.Transparent)).heightIn(min = 48.dp).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(option.label, Modifier.weight(1f), style = TextStyles.body, color = findContent(isFocused), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(option.label, Modifier.weight(1f), style = TextStyles.body, color = style.findContent(Palette.text), maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (option.isChecked) {
-            Icon(Icons.Rounded.Check, contentDescription = "Aan", tint = findContent(isFocused))
+            Icon(Icons.Rounded.Check, contentDescription = "Aan", tint = style.findContent(Palette.text))
         }
     }
-}
-
-private fun findFill(isFocused: Boolean): Color {
-    if (isFocused) {
-        return Palette.focus
-    }
-    return Color.Transparent
-}
-
-private fun findContent(isFocused: Boolean): Color {
-    if (isFocused) {
-        return Palette.onFocus
-    }
-    return Palette.text
 }
 
 private const val VISIBLE_BEFORE = 4

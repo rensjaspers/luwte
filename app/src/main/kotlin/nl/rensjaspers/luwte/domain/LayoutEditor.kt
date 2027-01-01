@@ -3,7 +3,7 @@ package nl.rensjaspers.luwte.domain
 class LayoutEditor {
     fun arrangeTiles(layout: HomeLayout, apps: List<InstalledApp>): List<HomeTile> {
         val appsByPackage = apps.associateBy { it.packageName }
-        return layout.shortcuts.mapNotNull { createTile(it, appsByPackage) }
+        return layout.shortcuts.mapNotNull { createTile(it, appsByPackage) }.distinctBy { it.app.packageName }
     }
 
     fun add(layout: HomeLayout, packageName: String): HomeLayout {

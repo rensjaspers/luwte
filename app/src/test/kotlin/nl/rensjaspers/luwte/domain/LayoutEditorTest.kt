@@ -38,5 +38,10 @@ class LayoutEditorTest {
         assertEquals(layout, editor.remove(added, added.shortcuts.last()))
     }
 
+    @Test
+    fun `shows an app once when two shortcuts lead to it`() {
+        assertEquals(listOf(oldFilms), findApps(editor.add(layout, "old.films"), listOf(oldFilms)))
+    }
+
     private fun findApps(layout: HomeLayout, apps: List<InstalledApp>) = editor.arrangeTiles(layout, apps).map { it.app }
 }
