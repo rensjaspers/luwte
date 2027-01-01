@@ -23,6 +23,10 @@ class HomePresenter(
     private var hasSources = false
     val state: StateFlow<HomeState> = current.asStateFlow()
 
+    init {
+        arrangeTools()
+    }
+
     fun show(apps: List<InstalledApp>, hasSources: Boolean) {
         this.apps = apps
         this.hasSources = hasSources

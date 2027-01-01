@@ -11,14 +11,17 @@ class AppGate(private val context: Context, private val lock: ChildLock, private
 
     fun isBlocked(packageName: String): Boolean = when {
         packageName == context.packageName || lock.isAllowed(packageName) -> false
+        isSettings(packageName) -> true
         packageName in findHandlers(SOURCE_ACTIONS) -> false
         else -> isOpenable(packageName)
     }
 
     fun isOpenable(packageName: String): Boolean {
         val launchIntent = packages.getLeanbackLaunchIntentForPackage(packageName) ?: packages.getLaunchIntentForPackage(packageName)
-        return launchIntent != null || packageName == otherHome.find()?.packageName || packageName in findHandlers(SETTINGS_ACTIONS)
+        return launchIntent != null || packageName == otherHome.find()?.packageName || isSettings(packageName)
     }
+
+    private fun isSettings(packageName: String): Boolean = packageName in findHandlers(SETTINGS_ACTIONS)
 
     private fun findHandlers(actions: List<String>): Set<String> {
         return actions.flatMap { packages.queryIntentActivities(Intent(it), PackageManager.ResolveInfoFlags.of(0)) }

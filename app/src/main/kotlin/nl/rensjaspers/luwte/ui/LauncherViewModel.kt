@@ -36,6 +36,7 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun returnToStart() {
+        shownLock = container.lock.state.value
         pin.cancel()
         current.value = LauncherState()
         home.returnToStart()
@@ -44,6 +45,10 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
     fun handle(press: RemotePress) {
         container.guard.confirmStart()
         followLock()
+        routePress(press)
+    }
+
+    private fun routePress(press: RemotePress) {
         val state = current.value
         current.update { it.copy(notice = null) }
         val question = pin.state.value
@@ -56,9 +61,7 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     private fun followLock() {
-        val lock = container.lock.state.value
-        if (lock != shownLock) {
-            shownLock = lock
+        if (container.lock.state.value != shownLock) {
             returnToStart()
         }
     }

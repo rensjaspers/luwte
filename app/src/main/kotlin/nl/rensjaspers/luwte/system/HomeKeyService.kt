@@ -20,7 +20,7 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
     private val watcher by lazy { ViewerWatcher(this, container.viewer, this) }
     private val scope = MainScope()
     private val keeper by lazy {
-        LockKeeper(this, container.lock, container.gate, container.guard, container.viewer, ::startLuwte)
+        LockKeeper(this, container.lock, container.gate, container.guard, container.viewer, ::replaceBlockedApp)
     }
     private val coveredKeys = CoveredKeys()
     private val cover by lazy { HomeCover(this) }
@@ -34,8 +34,8 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
         watcher.start()
         keeper.start()
         scope.launch { container.lock.state.collect { watchPackages(findUsualPackages()) } }
-        if (SystemClock.elapsedRealtime() < JUST_BOOTED_MS && container.viewer.isAdult()) {
-            replaceOtherHome()
+        if (SystemClock.elapsedRealtime() < JUST_BOOTED_MS) {
+            replaceHomeAfterBoot()
         }
     }
 
@@ -55,6 +55,10 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
             handleOpenedApp(event)
             return
         }
+        handleOtherLauncher(event)
+    }
+
+    private fun handleOtherLauncher(event: AccessibilityEvent) {
         isChooserWaiting = event.className == OtherHome.PROFILE_CHOOSER
         when (event.className) {
             OtherHome.PROFILE_CHOOSER -> handleChooser()
@@ -155,12 +159,11 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
 
     private fun handleChooser() {
         val isOwnQuestion = container.viewer.isChoosing.value || !container.guard.canReplaceOtherHome()
-        if (isOwnQuestion || !container.lock.isEnabled || !container.viewer.confirmAdult()) {
+        if (isOwnQuestion || !container.lock.isEnabled || !watcher.confirmAdult()) {
             watcher.handleChooser()
             return
         }
-        watcher.stopChecking()
-        startLuwte()
+        isChooserWaiting = false
     }
 
     private fun handleOpenedApp(event: AccessibilityEvent) {
@@ -210,6 +213,15 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
         }
         cover.hide()
     }
+
+    private fun replaceHomeAfterBoot() {
+        when {
+            container.viewer.isAdult() -> replaceOtherHome()
+            container.lock.isEnabled -> watcher.confirmAdult()
+        }
+    }
+
+    private fun replaceBlockedApp(packageName: String) = startLuwte(packageName.takeIf { it != otherHome?.packageName })
 
     private fun startLuwte(blockedApp: String? = null) {
         container.guard.recordStart()

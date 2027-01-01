@@ -37,6 +37,7 @@ class LockKeeper(
     fun checkFront() {
         val packageName = front ?: return
         if (canBlock() && gate.isBlocked(packageName)) {
+            front = null
             onBlocked(packageName)
         }
     }

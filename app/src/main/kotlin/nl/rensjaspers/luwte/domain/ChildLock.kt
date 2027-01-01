@@ -44,19 +44,23 @@ class ChildLock(private val memory: ChildLockMemory, private val hasher: CodeHas
         if (!hasher.matches(code, saved)) {
             return recordWrongCode()
         }
-        wrongCodes = 0
-        current.value = LockState(isEnabled = true, isLocked = false)
+        openLock()
         return UnlockResult.UNLOCKED
     }
 
     fun saveCode(code: String) {
         memory.code = hasher.createHash(code)
-        current.value = LockState(isEnabled = true, isLocked = false)
+        openLock()
     }
 
     fun disable() {
         memory.code = null
         current.value = LockState(isEnabled = false, isLocked = false)
+    }
+
+    private fun openLock() {
+        wrongCodes = 0
+        current.value = LockState(isEnabled = true, isLocked = false)
     }
 
     private fun recordWrongCode(): UnlockResult {

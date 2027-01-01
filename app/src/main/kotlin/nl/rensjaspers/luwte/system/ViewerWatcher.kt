@@ -71,6 +71,16 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
         }
     }
 
+    fun confirmAdult(): Boolean {
+        if (!viewer.confirmAdult()) {
+            return false
+        }
+        handler.removeCallbacks(runCheck)
+        check = null
+        listener.onAdultConfirmed()
+        return true
+    }
+
     fun stopChecking() {
         handler.removeCallbacks(runCheck)
         check = null
@@ -107,12 +117,9 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
     }
 
     private fun handleAdult() {
-        if (!viewer.confirmAdult()) {
+        if (!confirmAdult()) {
             handleChild()
-            return
         }
-        check = null
-        listener.onAdultConfirmed()
     }
 
     private fun findSettleMs(): Long = when {
