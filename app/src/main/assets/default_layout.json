@@ -1,0 +1,9 @@
+{
+  "shortcuts": [
+    { "packages": ["nl.rensjaspers.kijkkast", "org.jellyfin.androidtv"] },
+    { "packages": ["com.spotify.tv.android"] },
+    { "packages": ["com.netflix.ninja"] },
+    { "packages": ["nl.rtl.videoland.v2"] },
+    { "packages": ["com.disney.disneyplus"] }
+  ]
+}

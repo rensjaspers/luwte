@@ -1,0 +1,45 @@
+package nl.rensjaspers.luwte.system
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.media.tv.TvContract
+import android.provider.Settings
+import nl.rensjaspers.luwte.MainActivity
+
+class AppOpener(private val context: Context, private val otherHome: OtherHome) {
+    fun openApp(packageName: String): Boolean {
+        val intent = context.packageManager.getLeanbackLaunchIntentForPackage(packageName) ?: return false
+        return open(intent)
+    }
+
+    fun openSource(inputId: String): Boolean {
+        return open(Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(inputId)))
+    }
+
+    fun openSettings(): Boolean = open(Intent(Settings.ACTION_SETTINGS))
+
+    fun openQuickPanel(): Boolean = open(Intent(QUICK_PANEL)) || openSettings()
+
+    fun openOtherHome(): Boolean {
+        val component = otherHome.find() ?: return false
+        return open(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(component))
+    }
+
+    fun openLuwte(): Boolean = open(Intent(context, MainActivity::class.java))
+
+    private fun open(intent: Intent): Boolean {
+        try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return true
+        } catch (_: ActivityNotFoundException) {
+            return false
+        } catch (_: SecurityException) {
+            return false
+        }
+    }
+
+    private companion object {
+        const val QUICK_PANEL = "android.app.action.OPEN_NOTIFICATION_HANDLER_PANEL"
+    }
+}
