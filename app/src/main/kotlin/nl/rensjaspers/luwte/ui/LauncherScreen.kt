@@ -36,7 +36,7 @@ fun LauncherScreen(viewModel: LauncherViewModel, artwork: ArtworkLoader) {
     val apps by viewModel.apps.state.collectAsStateWithLifecycle()
     val pin by viewModel.pin.state.collectAsStateWithLifecycle()
     val house by viewModel.house.state.collectAsStateWithLifecycle()
-    val remote = remember { RemoteInput(viewModel::handle) }
+    val remote = remember { RemoteInput(viewModel::handle, viewModel::typeDigit) }
     val focus = remember { FocusRequester() }
     BackHandler { viewModel.handle(RemotePress.BACK) }
     LaunchedEffect(Unit) { focus.requestFocus() }

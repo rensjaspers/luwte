@@ -27,12 +27,17 @@ class PinPresenter {
         }
     }
 
+    fun typeDigit(state: PinState, digit: Int) = update(state.type(digit.toString()))
+
     private fun handleOk(state: PinState) {
         if (PinState.KEYS[state.selected] == PinState.CANCEL) {
             cancel()
             return
         }
-        val next = state.pressSelected()
+        update(state.pressSelected())
+    }
+
+    private fun update(next: PinState) {
         current.value = next
         if (next.isComplete) {
             submit(next)
