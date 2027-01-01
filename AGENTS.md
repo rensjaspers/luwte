@@ -36,7 +36,7 @@ the parent code belong to Google, so Luwte stays away completely while a child i
   profile chooser opens or a child profile starts.
 - `SystemProfiles` sees a child when another profile runs or when Google has suspended Luwte. That also holds right after a restart.
 - `ViewerWatcher` waits before it trusts the Google home screen: Google shows that screen briefly before it opens the chooser
-  (up to 0.25 s later) and before it starts the chosen child profile (0.43 s later). 0.5 s for a known adult, 1.2 s after a choice,
+  (up to 0.25 s later) and before it starts the chosen child profile (0.43 s later). 0.7 s for a known adult, 1.2 s after a choice,
   2.5 s just after a restart. `HomeCheck` holds the rules. Opening an app cancels the wait; for that the service receives window
   events of all apps while it waits.
 - `HomeCover` hides the Google home screen behind plain black during that wait. It never covers a child's start screen for longer
@@ -94,3 +94,8 @@ On the TV: Instellingen, then "Home-knop opent Luwte". Or remove it completely:
     adb uninstall nl.rensjaspers.luwte
 
 The Google start screen returns at once. Nothing else on the TV was changed.
+
+## Public repository
+
+This repository is public. Keep home network addresses, names, keys, screenshots of a real TV and details about the household out of
+commits, pull requests and documentation. Use test data for screenshots.

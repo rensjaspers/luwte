@@ -20,6 +20,7 @@ class HomeCheckTest {
     @Test
     fun `waits for the previous child profile to stop`() {
         val check = HomeCheck(settleMs = 1_200, startedWithChild = true)
+        assertEquals(HomeVerdict.WAIT, check.decide(500, isChildActive = false))
         assertEquals(HomeVerdict.WAIT, check.decide(2_000, isChildActive = true))
         assertEquals(HomeVerdict.ADULT, check.decide(2_100, isChildActive = false))
         assertEquals(HomeVerdict.SHOW_OTHER_HOME, check.decide(3_000, isChildActive = true))

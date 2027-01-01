@@ -28,6 +28,8 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
         override fun onReceive(context: Context, intent: Intent) = handleChild()
     }
 
+    val isChecking: Boolean get() = check != null
+
     fun start() {
         if (isStarted) {
             return
@@ -51,7 +53,7 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
 
     // Google shows its home screen before it opens the chooser or starts the chosen profile.
     fun handleHome() {
-        if (check != null) {
+        if (isChecking) {
             return
         }
         val isChildActive = viewer.isChildActive()
@@ -95,9 +97,11 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
     }
 
     private fun handleAdult() {
-        handler.removeCallbacks(tick)
+        if (!viewer.confirmAdult()) {
+            handleChild()
+            return
+        }
         check = null
-        viewer.confirmAdult()
         listener.onAdultConfirmed()
     }
 
@@ -109,7 +113,7 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
 
     private companion object {
         const val TICK_MS = 100L
-        const val KNOWN_ADULT_MS = 500L
+        const val KNOWN_ADULT_MS = 700L
         const val SETTLE_MS = 1_200L
         const val AFTER_BOOT_MS = 2_500L
         const val JUST_BOOTED_MS = 180_000L
