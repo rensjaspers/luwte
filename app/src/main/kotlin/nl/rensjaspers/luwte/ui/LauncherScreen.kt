@@ -24,6 +24,7 @@ import nl.rensjaspers.luwte.ui.home.HomeScreen
 import nl.rensjaspers.luwte.ui.input.RemoteInput
 import nl.rensjaspers.luwte.ui.input.RemotePress
 import nl.rensjaspers.luwte.ui.menu.MenuPanel
+import nl.rensjaspers.luwte.ui.pin.PinPanel
 import nl.rensjaspers.luwte.ui.theme.LocalSurfaces
 import nl.rensjaspers.luwte.ui.theme.Palette
 import nl.rensjaspers.luwte.ui.theme.TextStyles
@@ -33,6 +34,7 @@ fun LauncherScreen(viewModel: LauncherViewModel, artwork: ArtworkLoader) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val home by viewModel.home.state.collectAsStateWithLifecycle()
     val apps by viewModel.apps.state.collectAsStateWithLifecycle()
+    val pin by viewModel.pin.state.collectAsStateWithLifecycle()
     val house by viewModel.house.state.collectAsStateWithLifecycle()
     val remote = remember { RemoteInput(viewModel::handle) }
     val focus = remember { FocusRequester() }
@@ -49,5 +51,6 @@ fun LauncherScreen(viewModel: LauncherViewModel, artwork: ArtworkLoader) {
         }
         state.notice?.let { Text(it, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp), style = TextStyles.label, color = Palette.alert) }
         state.menu?.let { MenuPanel(it) }
+        pin?.let { PinPanel(it) }
     }
 }

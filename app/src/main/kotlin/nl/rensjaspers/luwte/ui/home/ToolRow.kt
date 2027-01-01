@@ -9,6 +9,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Input
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,6 +31,8 @@ private val icons = mapOf(
     Tool.ALL_APPS to Icons.Rounded.Apps,
     Tool.SOURCES to Icons.Rounded.Input,
     Tool.SETTINGS to Icons.Rounded.Settings,
+    Tool.LOCK to Icons.Rounded.Lock,
+    Tool.UNLOCK to Icons.Rounded.LockOpen,
 )
 
 @Composable

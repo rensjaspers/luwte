@@ -9,6 +9,8 @@ enum class Tool(val label: String) {
     ALL_APPS("Alle apps"),
     SOURCES("Bronnen"),
     SETTINGS("Instellingen"),
+    LOCK("Kindermodus"),
+    UNLOCK("Ontgrendelen"),
 }
 
 enum class HomeRow { TILES, TOOLS }

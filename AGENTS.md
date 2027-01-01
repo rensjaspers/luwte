@@ -23,14 +23,31 @@ Disabling the Google launcher works, but also removes its quick panel, and leave
 replacement breaks. Luwte therefore leaves the Google launcher in place:
 
 - `HomeKeyService` is an accessibility service that handles the Home key and opens Luwte when the Google start screen appears,
-  for example after a restart or through a virtual remote. It normally receives window events of the Google launcher only, and cannot read screens.
+  for example after a restart or through a virtual remote. It receives window events of the Google launcher only, or of all
+  apps while a child lock is set. It cannot read screens.
 - `TakeoverGuard` stops after three starts that never came up, so a broken version leaves the Google start screen usable.
   Opening Luwte successfully resets this.
+
+## Child lock
+
+Luwte has its own child lock, so a family can stay in one TV profile and still reach the HDMI inputs. It is off until somebody sets a code.
+
+- `ChildLock` holds the rules. It locks when the screen goes off and when the app or the TV starts. Five wrong codes block it for a minute.
+  Only a salted hash of the code is stored. `default_child_apps.json` holds the apps that are allowed at first.
+- `LockKeeper` opens Luwte again when a blocked app comes to the front, also through a shortcut button or the assistant. It also checks
+  the front app when the screen goes off or on, because an app that was already open gives no new event.
+- `AppGate` blocks whatever can be started as an app, the TV settings and the Google launcher. Packages that handle HDMI inputs are never
+  blocked. Other windows, such as the volume bar, the screensaver and the assistant, cannot be started as an app and stay allowed.
+- With a lock Luwte also replaces a profile chooser that Google opens by itself. "Wissel van profiel" still works.
+
+It is weaker than a Google child profile. Apps run under the accounts of the adult, a blocked app can be visible for a moment before Luwte
+returns, and Google's time limits do not apply. When Luwte fails to start three times or "Home-knop opent Luwte" is off, the lock does not
+work either: a broken version must never make the TV unusable. Whoever has adb access can remove it.
 
 ## Child profiles
 
 Google TV runs a child profile as a separate Android profile next to the owner. Its start screen, allowed apps, time limits and
-the parent code belong to Google, so Luwte stays away completely while a child is watching:
+the parent code belong to Google, so Luwte stays away completely while such a profile is active:
 
 - `ViewerGuard` only lets Luwte take the Home key after the Google home screen of an adult was seen. It starts closed, closes when the
   profile chooser opens or a child profile starts.
@@ -42,7 +59,7 @@ the parent code belong to Google, so Luwte stays away completely while a child i
 - `HomeCover` hides the Google home screen behind plain black during that wait. It already appears when OK is pressed in the chooser,
   because the window event of the Google home arrives about 0.3 s after it is visible. It never covers a child's start screen for longer
   than three seconds and always removes itself.
-- After a long standby Google asks again who is watching. Luwte must not cover that: `MainActivity` opens the chooser again whenever
+- After a long standby Google asks again who is watching. Without a child lock Luwte must not cover that: `MainActivity` opens the chooser again whenever
   it is in front while a choice is pending.
 - Google suspends every app that is not allowed, Luwte included. Luwte must not be installed inside the child profiles.
 

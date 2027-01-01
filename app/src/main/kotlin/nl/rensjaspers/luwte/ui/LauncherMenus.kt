@@ -17,6 +17,7 @@ class LauncherMenus(
     private val guard: TakeoverGuard,
     private val viewer: ViewerGuard,
     private val appearance: AppearanceStore,
+    private val childLock: ChildLockPresenter,
 ) {
     fun createTileMenu(tile: HomeTile): OptionMenu {
         val choices = tile.candidates.filter { tile.candidates.size > 1 }.map { app ->
@@ -26,11 +27,11 @@ class LauncherMenus(
             MenuOption("Verplaatsen") { home.startMoving() },
             MenuOption("Van startscherm halen") { home.removeTile(tile) },
         )
-        return OptionMenu(tile.app.label, choices + edits)
+        return OptionMenu(tile.app.label, choices + edits + childLock.createAppOptions(tile.app))
     }
 
     fun createAppMenu(app: InstalledApp, isPinned: Boolean): OptionMenu {
-        return OptionMenu(app.label, listOf(MenuOption("Op startscherm", isPinned) { apps.togglePin(app) }))
+        return OptionMenu(app.label, listOf(MenuOption("Op startscherm", isPinned) { apps.togglePin(app) }) + childLock.createAppOptions(app))
     }
 
     fun createSourceMenu(sources: List<VideoSource>): OptionMenu {
@@ -39,7 +40,7 @@ class LauncherMenus(
 
     fun createSettingsMenu(): OptionMenu = OptionMenu(
         "Instellingen",
-        createProfileOptions() + listOf(
+        childLock.createSettingsOptions() + createProfileOptions() + listOf(
             MenuOption("Instellingen van de tv") { opener.openSettings() },
             MenuOption("Echt zwarte achtergrond", appearance.isPureBlack.value) { appearance.setPureBlack(!appearance.isPureBlack.value) },
             MenuOption("Google-startscherm openen") { openOtherHome() },

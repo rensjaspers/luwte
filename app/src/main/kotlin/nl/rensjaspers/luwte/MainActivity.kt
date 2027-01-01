@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { leaveWhenChildWatches() } }
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { giveWayToChooser() } }
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { confirmStart() } }
+        showLockNotice(intent)
         setContent {
             val isPureBlack by container.appearance.isPureBlack.collectAsStateWithLifecycle()
             LuwteTheme(isPureBlack) { LauncherScreen(viewModel, container.artwork) }
@@ -42,11 +43,23 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         container.guard.confirmStart()
         viewModel.returnToStart()
+        showLockNotice(intent)
     }
 
     override fun onResume() {
         super.onResume()
         container.guard.endOtherHomeVisit()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        viewModel.pin.cancel()
+    }
+
+    private fun showLockNotice(intent: Intent) {
+        if (intent.getBooleanExtra(HAS_BLOCKED_APP, false)) {
+            viewModel.showLockNotice()
+        }
     }
 
     private suspend fun giveWayToChooser() {
@@ -64,7 +77,8 @@ class MainActivity : ComponentActivity() {
         container.guard.confirmStart()
     }
 
-    private companion object {
-        const val CONFIRM_AFTER_MS = 2_000L
+    companion object {
+        const val HAS_BLOCKED_APP = "hasBlockedApp"
+        private const val CONFIRM_AFTER_MS = 2_000L
     }
 }
