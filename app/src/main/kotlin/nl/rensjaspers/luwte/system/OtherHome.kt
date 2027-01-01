@@ -12,4 +12,8 @@ class OtherHome(private val context: Context) {
         val other = activities.map { it.activityInfo }.firstOrNull { it.packageName != context.packageName } ?: return null
         return ComponentName(other.packageName, other.name)
     }
+
+    companion object {
+        const val PROFILE_CHOOSER = "com.google.android.apps.tv.launcherx.profile.chooser.ProfileChooserActivity"
+    }
 }
