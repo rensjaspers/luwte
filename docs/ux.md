@@ -7,6 +7,7 @@ Luwte ("shelter from the wind") is a private start screen for one family's Andro
 - A launcher that is calm, respects their time and shows useful things. No advertising.
 - The most important information from Home Assistant.
 - The apps the family uses: mainly Jellyfin, then Spotify, sometimes Netflix, Videoland and Disney+. Set up in advance, easy to change later.
+- Children only use the apps their parents allow. The account chooser of the TV stays as it is.
 - An option for a truly black background, so an OLED or QLED screen stays dark.
 
 ## Rules
@@ -26,5 +27,9 @@ Alle apps lists every TV app. Holding OK puts one on the start screen or takes i
 
 ## Home key
 
-Short press opens Luwte. Holding it opens the quick panel of the TV.
-Instellingen contains the TV settings, the black background (on by default), the Google start screen and a switch for the Home key. After "Google-startscherm openen" Luwte stays away until the next press on Home.
+Short press opens Luwte. Holding it opens the quick panel of the TV, or the TV settings when the TV refuses that (the TCL does).
+Instellingen contains the profile chooser (only when the TV has other profiles), the TV settings, the black background (on by default), the Google start screen and a switch for the Home key. After "Google-startscherm openen" Luwte stays away until the next press on Home.
+
+## Profiles
+
+The TV asks who is watching, as before. Luwte appears about three seconds after an adult was chosen. In a child profile Luwte never appears: the child gets the start screen of Google with the allowed apps, and Home stays there. Leaving it asks for the parent code.

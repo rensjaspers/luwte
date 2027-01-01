@@ -27,6 +27,21 @@ replacement breaks. Luwte therefore leaves the Google launcher in place:
 - `TakeoverGuard` stops after three starts that never came up, so a broken version leaves the Google start screen usable.
   Opening Luwte successfully resets this.
 
+## Child profiles
+
+Google TV runs a child profile as a separate Android profile next to the owner. Its start screen, allowed apps, time limits and
+the parent code belong to Google, so Luwte stays away completely while a child is watching:
+
+- `ViewerGuard` only lets Luwte take the Home key after the Google home screen of an adult was seen. It starts closed, closes when the
+  profile chooser opens or a child profile starts, and remembers a child visit across restarts.
+- `ViewerWatcher` waits 2.5 seconds before it trusts the Google home screen. Google shows that screen briefly before it opens the
+  chooser and about half a second before it starts the chosen profile.
+- Google also suspends every app that is not allowed, Luwte included. Luwte must not be installed inside the child profiles.
+
+Without other profiles on the TV none of this applies.
+
+## What survives
+
 The setting survives restarts and app updates. A system update can switch it off; repeat the install steps then.
 
 ## Home Assistant
@@ -53,11 +68,17 @@ Keep using the same keystore, otherwise the TV refuses the update.
 
 ## Install on the TV
 
-    adb install -r app/build/outputs/apk/release/app-release.apk
+    adb install -r --user 0 app/build/outputs/apk/release/app-release.apk
+    adb shell cmd appops set nl.rensjaspers.luwte AUTO_START allow    # TCL only
+    adb shell cmd appops write-settings
     adb shell settings get secure enabled_accessibility_services      # keep other services: separate them with ":"
     adb shell settings put secure enabled_accessibility_services nl.rensjaspers.luwte/nl.rensjaspers.luwte.system.HomeKeyService
     adb shell settings put secure accessibility_enabled 1
     adb shell am broadcast -n nl.rensjaspers.luwte/.system.ConnectionReceiver --es url http://<home-assistant>:8123/api/luwte --es key <key>
+
+TCL blocks services of installed apps after a restart and after a child profile unless `AUTO_START` is allowed. Android saves that
+choice only after a while, so without `write-settings` a quick restart loses it. The log says `[TclAppBoot]:forbid bind service`.
+After installing, test a restart and a switch to a child profile and back.
 
 ## Going back
 

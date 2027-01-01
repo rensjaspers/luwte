@@ -13,6 +13,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import nl.rensjaspers.luwte.ui.LauncherScreen
 import nl.rensjaspers.luwte.ui.LauncherViewModel
@@ -27,6 +29,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.refreshWhileVisible() } }
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { leaveWhenRestricted() } }
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { confirmStart() } }
         setContent {
             val isPureBlack by container.appearance.isPureBlack.collectAsStateWithLifecycle()
@@ -43,6 +46,12 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         container.guard.endOtherHomeVisit()
+    }
+
+    private suspend fun leaveWhenRestricted() {
+        container.viewer.isRestricted.filter { container.viewer.isProfileActive() }.first()
+        container.opener.openOtherHome()
+        finish()
     }
 
     private suspend fun confirmStart() {

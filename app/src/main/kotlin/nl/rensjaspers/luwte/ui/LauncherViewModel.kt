@@ -16,7 +16,7 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
     val home = HomePresenter(container.layouts, container.layoutEditor)
     val apps = AppsPresenter(container.layouts, container.layoutEditor)
     val house = HousePresenter(container.feed)
-    private val menus = LauncherMenus(home, apps, container.opener, container.guard, container.appearance)
+    private val menus = LauncherMenus(home, apps, container.opener, container.guard, container.viewer, container.appearance)
     private val current = MutableStateFlow(LauncherState())
     val state: StateFlow<LauncherState> = current.asStateFlow()
 
