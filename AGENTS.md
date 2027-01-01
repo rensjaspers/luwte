@@ -39,7 +39,8 @@ the parent code belong to Google, so Luwte stays away completely while a child i
   (up to 0.25 s later) and before it starts the chosen child profile (0.43 s later). 0.7 s for a known adult, 1.2 s after a choice,
   2.5 s just after a restart. `HomeCheck` holds the rules. Opening an app cancels the wait; for that the service receives window
   events of all apps while it waits.
-- `HomeCover` hides the Google home screen behind plain black during that wait. It never covers a child's start screen for longer
+- `HomeCover` hides the Google home screen behind plain black during that wait. It already appears when OK is pressed in the chooser,
+  because the window event of the Google home arrives about 0.3 s after it is visible. It never covers a child's start screen for longer
   than three seconds and always removes itself.
 - After a long standby Google asks again who is watching. Luwte must not cover that: `MainActivity` opens the chooser again whenever
   it is in front while a choice is pending.

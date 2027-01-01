@@ -18,6 +18,7 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
     private val coveredKeys = CoveredKeys()
     private val cover by lazy { HomeCover(this) }
     private var otherHome: ComponentName? = null
+    private var isChooserWaiting = false
     private var isHomeDown = false
     private var isHoldHandled = false
 
@@ -32,7 +33,7 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode != KeyEvent.KEYCODE_HOME) {
-            return coveredKeys.shouldHoldBack(event, cover.isShown)
+            return handleOtherKey(event)
         }
         if (event.action == KeyEvent.ACTION_DOWN) {
             return handleDown(event)
@@ -45,6 +46,7 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
             handleOpenedApp(event)
             return
         }
+        isChooserWaiting = event.className == OtherHome.PROFILE_CHOOSER
         when (event.className) {
             OtherHome.PROFILE_CHOOSER -> watcher.handleChooser()
             otherHome?.className -> handleOtherHome()
@@ -54,7 +56,7 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
     override fun onCheckStarted(canCover: Boolean) {
         watchPackages(null)
         if (canCover && container.guard.canTakeHomeKey()) {
-            cover.show()
+            cover.show(CHECK_LIMIT_MS)
         }
     }
 
@@ -78,6 +80,17 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
         watcher.stop()
         cover.hide()
         super.onDestroy()
+    }
+
+    private fun handleOtherKey(event: KeyEvent): Boolean {
+        if (coveredKeys.shouldHoldBack(event, cover.isShown)) {
+            return true
+        }
+        if (isChooserWaiting && coveredKeys.isConfirmed(event) && container.guard.canTakeHomeKey()) {
+            isChooserWaiting = false
+            cover.show(CHOICE_LIMIT_MS)
+        }
+        return false
     }
 
     private fun handleDown(event: KeyEvent): Boolean {
@@ -121,10 +134,18 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
 
     private fun handleOpenedApp(event: AccessibilityEvent) {
         val openedPackage = event.packageName?.toString() ?: return
-        val isOpened = event.className == MainActivity::class.java.name || openedPackage != packageName
-        if (isOpened && container.opener.isTvApp(openedPackage)) {
-            watcher.stopChecking()
+        when {
+            event.className == MainActivity::class.java.name -> handleLuwteOpened()
+            openedPackage != packageName && container.opener.isTvApp(openedPackage) -> watcher.stopChecking()
         }
+    }
+
+    private fun handleLuwteOpened() {
+        if (watcher.isChecking) {
+            watcher.stopChecking()
+            return
+        }
+        cover.hideWithin(DRAWING_MS)
     }
 
     private fun handleOtherHome() {
@@ -156,13 +177,17 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
     private fun startLuwte() {
         container.guard.recordStart()
         if (container.opener.openLuwte()) {
-            cover.hideSoon()
+            cover.hideWithin(OPENING_LIMIT_MS)
             return
         }
         cover.hide()
     }
 
     private companion object {
+        const val CHOICE_LIMIT_MS = 1_000L
+        const val CHECK_LIMIT_MS = 6_000L
+        const val OPENING_LIMIT_MS = 2_000L
+        const val DRAWING_MS = 500L
         const val HOLD_MS = 600L
         const val JUST_BOOTED_MS = 180_000L
     }

@@ -33,7 +33,7 @@ class AppOpener(private val context: Context, private val otherHome: OtherHome) 
         return openOtherHome() && open(Intent().setClassName(component.packageName, OtherHome.PROFILE_CHOOSER))
     }
 
-    fun openLuwte(): Boolean = open(Intent(context, MainActivity::class.java))
+    fun openLuwte(): Boolean = open(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
 
     private fun findLaunchIntent(packageName: String): Intent? = context.packageManager.getLeanbackLaunchIntentForPackage(packageName)
 

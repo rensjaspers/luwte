@@ -17,17 +17,16 @@ class HomeCover(private val service: AccessibilityService) {
 
     val isShown: Boolean get() = view != null
 
-    fun show() {
-        if (isShown) {
-            return
+    fun show(limitMs: Long) {
+        hideWithin(limitMs)
+        if (!isShown) {
+            view = View(service).apply { setBackgroundColor(Color.BLACK) }.also { windows.addView(it, createLayout()) }
         }
-        view = View(service).apply { setBackgroundColor(Color.BLACK) }.also { windows.addView(it, createLayout()) }
-        handler.postDelayed(hideWhenExpired, MAX_SHOWN_MS)
     }
 
-    fun hideSoon() {
+    fun hideWithin(limitMs: Long) {
         handler.removeCallbacks(hideWhenExpired)
-        handler.postDelayed(hideWhenExpired, OPENING_MS)
+        handler.postDelayed(hideWhenExpired, limitMs)
     }
 
     fun hide() {
@@ -43,9 +42,4 @@ class HomeCover(private val service: AccessibilityService) {
         LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_NOT_TOUCHABLE or LayoutParams.FLAG_LAYOUT_IN_SCREEN,
         PixelFormat.OPAQUE,
     )
-
-    private companion object {
-        const val OPENING_MS = 2_000L
-        const val MAX_SHOWN_MS = 6_000L
-    }
 }
