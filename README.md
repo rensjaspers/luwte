@@ -10,6 +10,8 @@ A calm start screen for Android TV and Google TV. No advertising, no recommendat
 | --- | --- | --- |
 | ![Start screen on a soft dark background](docs/images/start-soft.webp) | ![Grid with all installed TV apps](docs/images/all-apps.webp) | ![Menu to open, move or remove a tile](docs/images/tile-menu.webp) |
 
+![Child mode: two apps in colour, the others grey with a lock](docs/images/child-mode.webp)
+
 The screenshots show test data and stand-in app banners.
 
 ## What it does

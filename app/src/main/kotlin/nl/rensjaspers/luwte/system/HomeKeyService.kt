@@ -221,11 +221,11 @@ class HomeKeyService : AccessibilityService(), ViewerWatcher.Listener {
         }
     }
 
-    private fun replaceBlockedApp(packageName: String) = startLuwte(packageName.takeIf { it != otherHome?.packageName })
+    private fun replaceBlockedApp(packageName: String) = startLuwte(hasBlockedApp = packageName != otherHome?.packageName)
 
-    private fun startLuwte(blockedApp: String? = null) {
+    private fun startLuwte(hasBlockedApp: Boolean = false) {
         container.guard.recordStart()
-        if (container.opener.openLuwte(blockedApp)) {
+        if (container.opener.openLuwte(hasBlockedApp)) {
             cover.hideWithin(OPENING_LIMIT_MS)
             return
         }

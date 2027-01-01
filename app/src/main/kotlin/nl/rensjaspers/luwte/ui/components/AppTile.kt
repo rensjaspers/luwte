@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -25,12 +28,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import nl.rensjaspers.luwte.data.AppArtwork
 import nl.rensjaspers.luwte.data.ArtworkLoader
 import nl.rensjaspers.luwte.domain.InstalledApp
 import nl.rensjaspers.luwte.ui.theme.FocusStyle
 import nl.rensjaspers.luwte.ui.theme.LocalSurfaces
+import nl.rensjaspers.luwte.ui.theme.Palette
 import nl.rensjaspers.luwte.ui.theme.Spacing
 import nl.rensjaspers.luwte.ui.theme.TextStyles
 
@@ -60,11 +65,23 @@ fun AppTile(app: InstalledApp, caption: String, isFocused: Boolean, loader: Artw
             Modifier.graphicsLayer { scaleX = scale; scaleY = scale }.size(Spacing.tileWidth, Spacing.tileHeight)
                 .border(3.dp, style.findOutline(), shape).padding(5.dp).clip(RoundedCornerShape(8.dp)).background(LocalSurfaces.current.menu),
             Alignment.Center,
-        ) { Artwork(artwork, app.isAllowed) }
+        ) {
+            Artwork(artwork, app.isAllowed)
+            if (!app.isAllowed) {
+                LockBadge(Modifier.align(Alignment.BottomEnd))
+            }
+        }
         Text(
             caption, Modifier.padding(top = 10.dp).fillMaxWidth(), style = TextStyles.label, color = style.findCaption(),
             maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
         )
+    }
+}
+
+@Composable
+private fun LockBadge(modifier: Modifier) {
+    Box(modifier.padding(6.dp).clip(CircleShape).background(Palette.scrim).padding(5.dp)) {
+        Icon(Icons.Rounded.Lock, contentDescription = "Op slot", Modifier.size(16.dp), tint = Palette.text)
     }
 }
 

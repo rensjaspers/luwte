@@ -31,9 +31,7 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
         Unit
     }
 
-    fun showBlocked(packageName: String) {
-        current.update { it.copy(notice = "${container.apps.findLabel(packageName)} zit op slot") }
-    }
+    fun showLockNotice() = current.update { it.copy(notice = "Kinderslot is actief") }
 
     fun returnToStart() {
         shownLock = container.lock.state.value

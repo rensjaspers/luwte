@@ -33,8 +33,8 @@ Instellingen contains the profile chooser (only when the TV has other profiles),
 ## Child mode
 
 Off until an adult sets a code of four digits under Instellingen. From then on the TV turns on in child mode, and stays in it until somebody enters the code. It returns when the TV turns off or with "Kindermodus" next to Instellingen.
-In child mode the allowed apps come first and the other tiles are grey. OK on a grey tile asks for the code and then opens that app. Below the tiles are only Bronnen and Ontgrendelen: no Alle apps, no Instellingen, no menus, no moving.
-An app that opens in another way, such as with a shortcut button or by voice, is replaced by the start screen with one line that says it is locked.
+In child mode the allowed apps come first and the other tiles are grey with a small lock in the corner. OK on a grey tile asks for the code and then opens that app. Below the tiles are only Bronnen and Ontgrendelen: no Alle apps, no Instellingen, no menus, no moving.
+An app that opens in another way, such as with a shortcut button or by voice, is replaced by the start screen with the line "Kinderslot is actief". The screen never names parts of the TV that the family does not know, such as the Google start screen.
 Holding OK on an app shows "Mag in kindermodus" when unlocked.
 The code is entered on a keypad with the arrow keys. After four digits it is checked at once. After five wrong codes it takes a minute before the next try.
 
