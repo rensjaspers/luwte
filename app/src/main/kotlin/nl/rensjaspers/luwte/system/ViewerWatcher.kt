@@ -20,12 +20,12 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
     }
 
     private val handler = Handler(Looper.getMainLooper())
-    private val tick = Runnable { checkHome() }
+    private val runCheck = Runnable { checkHome() }
     private var check: HomeCheck? = null
     private var checkStartedAt = 0L
     private var isStarted = false
     private val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = handleChild()
+        override fun onReceive(context: Context, intent: Intent) = handleBroadcast(intent)
     }
 
     val isChecking: Boolean get() = check != null
@@ -35,11 +35,12 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
             return
         }
         isStarted = true
-        context.registerReceiver(receiver, IntentFilter(Intent.ACTION_PROFILE_ACCESSIBLE), Context.RECEIVER_NOT_EXPORTED)
+        val filter = IntentFilter(Intent.ACTION_PROFILE_ACCESSIBLE).apply { addAction(Intent.ACTION_SCREEN_OFF) }
+        context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
     }
 
     fun stop() {
-        handler.removeCallbacks(tick)
+        handler.removeCallbacks(runCheck)
         if (isStarted) {
             isStarted = false
             context.unregisterReceiver(receiver)
@@ -54,13 +55,14 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
     // Google shows its home screen before it opens the chooser or starts the chosen profile.
     fun handleHome() {
         if (isChecking) {
+            checkStartedAt = SystemClock.elapsedRealtime()
             return
         }
         val isChildActive = viewer.isChildActive()
         check = HomeCheck(findSettleMs(), isChildActive)
         checkStartedAt = SystemClock.elapsedRealtime()
         listener.onCheckStarted(canCover = viewer.isChoosing.value || !isChildActive)
-        handler.postDelayed(tick, TICK_MS)
+        handler.postDelayed(runCheck, TICK_MS)
     }
 
     fun handleUnclaimedHomeKey() {
@@ -70,9 +72,17 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
     }
 
     fun stopChecking() {
-        handler.removeCallbacks(tick)
+        handler.removeCallbacks(runCheck)
         check = null
         listener.onCheckStopped()
+    }
+
+    private fun handleBroadcast(intent: Intent) {
+        if (intent.action == Intent.ACTION_SCREEN_OFF) {
+            stopChecking()
+            return
+        }
+        handleChild()
     }
 
     private fun handleChild() {
@@ -93,7 +103,7 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
 
     private fun keepChecking(act: () -> Unit) {
         act()
-        handler.postDelayed(tick, TICK_MS)
+        handler.postDelayed(runCheck, TICK_MS)
     }
 
     private fun handleAdult() {
