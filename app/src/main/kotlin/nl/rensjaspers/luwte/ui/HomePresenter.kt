@@ -40,7 +40,7 @@ class HomePresenter(private val layouts: LayoutStore, private val editor: Layout
     fun stopMoving() = current.update { it.copy(isMoving = false) }
 
     fun removeTile(tile: HomeTile) {
-        layouts.save(editor.remove(layouts.layout.value, tile.shortcut))
+        layouts.save(editor.remove(layouts.layout.value, tile.app, apps))
         arrangeTiles()
     }
 

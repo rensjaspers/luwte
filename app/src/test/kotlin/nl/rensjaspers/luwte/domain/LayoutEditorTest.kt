@@ -12,6 +12,7 @@ class LayoutEditorTest {
     private val oldFilms = InstalledApp("old.films", "Old films")
     private val newFilms = InstalledApp("new.films", "New films")
     private val musicApp = InstalledApp("music", "Music")
+    private val radio = InstalledApp("radio", "Radio")
 
     @Test
     fun `uses the fallback app until the preferred one is installed`() {
@@ -35,12 +36,19 @@ class LayoutEditorTest {
     fun `adds at the end and removes`() {
         val added = editor.add(layout, "radio")
         assertEquals("radio", added.shortcuts.last().packages.single())
-        assertEquals(layout, editor.remove(added, added.shortcuts.last()))
+        assertEquals(layout, editor.remove(added, radio, listOf(musicApp, radio)))
     }
 
     @Test
     fun `shows an app once when two shortcuts lead to it`() {
         assertEquals(listOf(oldFilms), findApps(editor.add(layout, "old.films"), listOf(oldFilms)))
+    }
+
+    @Test
+    fun `an app stays away after removal when two shortcuts led to it`() {
+        val installed = listOf(oldFilms, newFilms)
+        val doubled = editor.chooseApp(editor.add(layout, "old.films"), films, "old.films")
+        assertEquals(emptyList<InstalledApp>(), findApps(editor.remove(doubled, oldFilms, installed), installed))
     }
 
     private fun findApps(layout: HomeLayout, apps: List<InstalledApp>) = editor.arrangeTiles(layout, apps).map { it.app }

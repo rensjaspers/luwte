@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import nl.rensjaspers.luwte.data.LayoutStore
-import nl.rensjaspers.luwte.domain.HomeTile
 import nl.rensjaspers.luwte.domain.InstalledApp
 import nl.rensjaspers.luwte.domain.LayoutEditor
 import nl.rensjaspers.luwte.ui.input.RemotePress
@@ -27,20 +26,17 @@ class AppsPresenter(private val layouts: LayoutStore, private val editor: Layout
 
     fun togglePin(app: InstalledApp) {
         val layout = layouts.layout.value
-        val tile = findTile(app)
-        if (tile == null) {
-            layouts.save(editor.add(layout, app.packageName))
+        if (isPinned(app)) {
+            layouts.save(editor.remove(layout, app, current.value.apps))
         } else {
-            layouts.save(editor.remove(layout, tile.shortcut))
+            layouts.save(editor.add(layout, app.packageName))
         }
         arrangeTiles()
     }
 
-    fun isPinned(app: InstalledApp): Boolean = findTile(app) != null
+    fun isPinned(app: InstalledApp): Boolean = current.value.tiles.any { it.app == app }
 
     fun move(press: RemotePress) = current.update { it.copy(selected = findTarget(it, press)) }
-
-    private fun findTile(app: InstalledApp): HomeTile? = current.value.tiles.find { it.app == app }
 
     private fun arrangeTiles() {
         current.update { it.copy(tiles = editor.arrangeTiles(layouts.layout.value, it.apps)) }

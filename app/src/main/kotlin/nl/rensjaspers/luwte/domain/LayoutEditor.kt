@@ -2,15 +2,16 @@ package nl.rensjaspers.luwte.domain
 
 class LayoutEditor {
     fun arrangeTiles(layout: HomeLayout, apps: List<InstalledApp>): List<HomeTile> {
-        val appsByPackage = apps.associateBy { it.packageName }
-        return layout.shortcuts.mapNotNull { createTile(it, appsByPackage) }.distinctBy { it.app.packageName }
+        return layout.shortcuts.mapNotNull { createTile(it, apps) }.distinctBy { it.app }
     }
 
     fun add(layout: HomeLayout, packageName: String): HomeLayout {
         return HomeLayout(layout.shortcuts + Shortcut(listOf(packageName)))
     }
 
-    fun remove(layout: HomeLayout, shortcut: Shortcut): HomeLayout = HomeLayout(layout.shortcuts - shortcut)
+    fun remove(layout: HomeLayout, app: InstalledApp, apps: List<InstalledApp>): HomeLayout {
+        return HomeLayout(layout.shortcuts.filter { createTile(it, apps)?.app != app })
+    }
 
     fun swap(layout: HomeLayout, first: Shortcut, second: Shortcut): HomeLayout {
         return HomeLayout(layout.shortcuts.map { swapShortcut(it, first, second) })
@@ -21,8 +22,8 @@ class LayoutEditor {
         return HomeLayout(layout.shortcuts.map { swapShortcut(it, shortcut, chosen) })
     }
 
-    private fun createTile(shortcut: Shortcut, apps: Map<String, InstalledApp>): HomeTile? {
-        val candidates = shortcut.packages.mapNotNull(apps::get)
+    private fun createTile(shortcut: Shortcut, apps: List<InstalledApp>): HomeTile? {
+        val candidates = shortcut.packages.mapNotNull { name -> apps.find { it.packageName == name } }
         val app = candidates.find { it.packageName == shortcut.chosen } ?: candidates.firstOrNull()
         return app?.let { HomeTile(shortcut, it, candidates) }
     }
