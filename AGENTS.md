@@ -23,7 +23,7 @@ Disabling the Google launcher works, but also removes its quick panel, and leave
 replacement breaks. Luwte therefore leaves the Google launcher in place:
 
 - `HomeKeyService` is an accessibility service that handles the Home key and opens Luwte when the Google start screen appears,
-  for example after a restart or through a virtual remote. It only receives window events of the Google launcher and cannot read screens.
+  for example after a restart or through a virtual remote. It normally receives window events of the Google launcher only, and cannot read screens.
 - `TakeoverGuard` stops after three starts that never came up, so a broken version leaves the Google start screen usable.
   Opening Luwte successfully resets this.
 
@@ -36,7 +36,8 @@ the parent code belong to Google, so Luwte stays away completely while a child i
   profile chooser opens or a child profile starts.
 - `SystemProfiles` sees a child when another profile runs or when Google has suspended Luwte. That also holds right after a restart.
 - `ViewerWatcher` waits 2.5 seconds before it trusts the Google home screen. Google shows that screen briefly before it opens the
-  chooser and about half a second before it starts the chosen profile.
+  chooser and about half a second before it starts the chosen profile. During that wait the service also receives window events of
+  other apps, so that opening an app cancels the wait.
 - Google suspends every app that is not allowed, Luwte included. Luwte must not be installed inside the child profiles.
 
 Without other profiles on the TV none of this applies.

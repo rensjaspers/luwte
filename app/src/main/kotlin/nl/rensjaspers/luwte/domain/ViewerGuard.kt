@@ -23,7 +23,7 @@ class ViewerGuard(private val profiles: ViewerProfiles) {
 
     fun isChildActive(): Boolean = profiles.isChildActive()
 
-    fun isAdult(): Boolean = !profiles.hasAny() || (isAdultConfirmed && !profiles.isChildActive())
+    fun isAdult(): Boolean = !profiles.isChildActive() && (isAdultConfirmed || !profiles.hasAny())
 
     fun recordChoosing() {
         isChoosing = true

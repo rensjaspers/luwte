@@ -18,6 +18,8 @@ class ViewerGuardTest {
     fun `treats a TV without other profiles as an adult TV`() {
         profiles.exists = false
         assertTrue(viewer.isAdult())
+        profiles.childActive = true
+        assertFalse(viewer.isAdult())
     }
 
     @Test

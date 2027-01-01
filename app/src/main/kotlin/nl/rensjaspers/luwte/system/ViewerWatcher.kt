@@ -8,7 +8,12 @@ import android.os.Handler
 import android.os.Looper
 import nl.rensjaspers.luwte.domain.ViewerGuard
 
-class ViewerWatcher(private val context: Context, private val viewer: ViewerGuard, private val onAdult: () -> Unit) {
+class ViewerWatcher(private val context: Context, private val viewer: ViewerGuard, private val listener: Listener) {
+    interface Listener {
+        fun onCheckingChanged(isChecking: Boolean)
+        fun onAdultConfirmed()
+    }
+
     private val handler = Handler(Looper.getMainLooper())
     private val check = Runnable { checkHome() }
     private var checksLeft = 0
@@ -34,13 +39,14 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
     }
 
     fun handleChooser() {
-        handler.removeCallbacks(check)
+        stopChecking()
         viewer.recordChoosing()
     }
 
     // Google shows its home screen before it opens the chooser or starts the chosen profile.
     fun handleHome() {
         checksLeft = MAX_CHECKS
+        listener.onCheckingChanged(true)
         scheduleCheck(SETTLE_MS)
     }
 
@@ -50,14 +56,17 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
         }
     }
 
+    fun handleOpenedApp() = stopChecking()
+
     private fun handleProfileStart() {
-        handler.removeCallbacks(check)
+        stopChecking()
         viewer.recordChild()
     }
 
     private fun checkHome() {
         if (viewer.confirmAdult()) {
-            onAdult()
+            stopChecking()
+            listener.onAdultConfirmed()
             return
         }
         checkAgain()
@@ -69,7 +78,13 @@ class ViewerWatcher(private val context: Context, private val viewer: ViewerGuar
             scheduleCheck(RECHECK_MS)
             return
         }
+        stopChecking()
         viewer.recordChild()
+    }
+
+    private fun stopChecking() {
+        handler.removeCallbacks(check)
+        listener.onCheckingChanged(false)
     }
 
     private fun scheduleCheck(delayMs: Long) {

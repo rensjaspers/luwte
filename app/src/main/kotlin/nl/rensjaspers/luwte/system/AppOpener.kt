@@ -8,8 +8,10 @@ import android.provider.Settings
 import nl.rensjaspers.luwte.MainActivity
 
 class AppOpener(private val context: Context, private val otherHome: OtherHome) {
+    fun isTvApp(packageName: String): Boolean = findLaunchIntent(packageName) != null
+
     fun openApp(packageName: String): Boolean {
-        val intent = context.packageManager.getLeanbackLaunchIntentForPackage(packageName) ?: return false
+        val intent = findLaunchIntent(packageName) ?: return false
         return open(intent)
     }
 
@@ -32,6 +34,8 @@ class AppOpener(private val context: Context, private val otherHome: OtherHome) 
     }
 
     fun openLuwte(): Boolean = open(Intent(context, MainActivity::class.java))
+
+    private fun findLaunchIntent(packageName: String): Intent? = context.packageManager.getLeanbackLaunchIntentForPackage(packageName)
 
     private fun open(intent: Intent): Boolean {
         try {
