@@ -18,7 +18,7 @@ class LockKeeper(
 ) {
     private var front: String? = null
     private val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = handleScreenChange()
+        override fun onReceive(context: Context, intent: Intent) = handleScreenChange(isOff = intent.action == Intent.ACTION_SCREEN_OFF)
     }
 
     fun start() {
@@ -34,22 +34,22 @@ class LockKeeper(
         }
     }
 
-    fun checkFront() {
+    fun checkFront(isCheckedAgain: Boolean = false) {
         val packageName = front ?: return
         if (canBlock() && gate.isBlocked(packageName)) {
-            front = null
+            front = packageName.takeIf { isCheckedAgain }
             onBlocked(packageName)
         }
     }
 
-    private fun handleScreenChange() {
+    private fun handleScreenChange(isOff: Boolean) {
         if (!lock.isEnabled) {
             return
         }
         lock.lock()
         guard.endOtherHomeVisit()
         viewer.confirmAdult()
-        checkFront()
+        checkFront(isCheckedAgain = isOff)
     }
 
     private fun canBlock(): Boolean {

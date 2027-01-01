@@ -51,6 +51,11 @@ class MainActivity : ComponentActivity() {
         container.guard.endOtherHomeVisit()
     }
 
+    override fun onStop() {
+        super.onStop()
+        viewModel.pin.cancel()
+    }
+
     private fun showLockNotice(intent: Intent) {
         if (intent.getBooleanExtra(HAS_BLOCKED_APP, false)) {
             viewModel.showLockNotice()
