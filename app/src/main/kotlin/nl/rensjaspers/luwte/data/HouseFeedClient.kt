@@ -6,6 +6,7 @@ import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import nl.rensjaspers.luwte.domain.HouseConnection
 import nl.rensjaspers.luwte.domain.HouseFeed
 
 class HouseFeedClient(private val connections: ConnectionStore, private val json: Json) {

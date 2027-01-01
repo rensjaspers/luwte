@@ -5,7 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import nl.rensjaspers.luwte.LuwteApplication
-import nl.rensjaspers.luwte.data.HouseConnection
+import nl.rensjaspers.luwte.domain.HouseConnection
 
 class ConnectionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

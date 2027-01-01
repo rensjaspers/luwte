@@ -2,14 +2,7 @@ package nl.rensjaspers.luwte.data
 
 import android.content.Context
 import androidx.core.content.edit
-import androidx.core.net.toUri
-
-data class HouseConnection(val url: String, val key: String) {
-    fun isValid(): Boolean {
-        val address = url.toUri()
-        return address.scheme in setOf("http", "https") && !address.host.isNullOrEmpty()
-    }
-}
+import nl.rensjaspers.luwte.domain.HouseConnection
 
 class ConnectionStore(context: Context) {
     private val preferences = context.getSharedPreferences("connection", Context.MODE_PRIVATE)
