@@ -2,7 +2,7 @@ package nl.rensjaspers.luwte.ui.input
 
 import android.view.KeyEvent
 
-class RemoteInput(private val onPress: (RemotePress) -> Unit) {
+class RemoteInput(private val onPress: (RemotePress) -> Unit, private val onDigit: (Int) -> Unit) {
     private var isHoldHandled = false
     private var isOkDown = false
     private var lastPressAt = 0L
@@ -12,9 +12,17 @@ class RemoteInput(private val onPress: (RemotePress) -> Unit) {
             handleOk(event)
             return true
         }
-        val press = KEYS[event.keyCode] ?: return false
+        val press = KEYS[event.keyCode] ?: return handleDigit(event)
         if (event.action == KeyEvent.ACTION_DOWN && isDue(event, press)) {
             onPress(press)
+        }
+        return true
+    }
+
+    private fun handleDigit(event: KeyEvent): Boolean {
+        val digit = DIGIT_KEYS.map { event.keyCode - it.first }.find { it in 0..9 } ?: return false
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            onDigit(digit)
         }
         return true
     }
@@ -55,6 +63,7 @@ class RemoteInput(private val onPress: (RemotePress) -> Unit) {
         const val HOLD_MS = 600L
         const val REPEAT_INTERVAL_MS = 120L
         val OK_KEYS = setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_A)
+        val DIGIT_KEYS = listOf(KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9, KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9)
         val REPEATING = setOf(RemotePress.UP, RemotePress.DOWN, RemotePress.LEFT, RemotePress.RIGHT)
         val KEYS = mapOf(
             KeyEvent.KEYCODE_DPAD_UP to RemotePress.UP,

@@ -46,6 +46,11 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
         routePress(press)
     }
 
+    fun typeDigit(digit: Int) {
+        followLock()
+        pin.state.value?.let { pin.typeDigit(it, digit) }
+    }
+
     private fun routePress(press: RemotePress) {
         val state = current.value
         current.update { it.copy(notice = null) }

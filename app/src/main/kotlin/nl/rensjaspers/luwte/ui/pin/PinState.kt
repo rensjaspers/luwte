@@ -15,8 +15,10 @@ data class PinState(val title: String, val notice: String? = null, val digits: S
 
     fun pressSelected(): PinState = when (val key = KEYS[selected]) {
         DELETE -> copy(digits = digits.dropLast(1))
-        else -> copy(digits = digits + key, notice = null)
+        else -> type(key)
     }
+
+    fun type(digit: String): PinState = copy(digits = digits + digit, notice = null)
 
     private fun select(target: Int): PinState {
         if (target !in KEYS.indices) {
