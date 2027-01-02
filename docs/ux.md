@@ -18,6 +18,13 @@ Luwte ("shelter from the wind") is a private start screen for one family's Andro
 - OK does the obvious thing. Holding OK (0.6 s) opens a menu and never also triggers OK. The menu key does the same.
 - Back goes one step back and never leaves the start screen. Home always returns to the first tile.
 
+## Menus
+
+A menu is one card: the options on the left, and on the right what the focused option does. Only that text changes while moving, so nothing jumps.
+The explanation sits beside the options because below them seven options no longer fit on the screen. It says what happens, what stays the same and how to get back.
+A switch shows "Aan" or "Uit" and explains both. A check mark is only for the chosen one of several. Bronnen has no explanation: the name of the input says enough.
+Google is only named where the profiles are really from Google; its start screen is "Startscherm van de tv".
+
 ## Start screen
 
 Clock, date and weather on the left. On the right at most four lines about the house, most urgent first; the rest stays hidden. Amber means someone has to do something, green means something is running, grey is information. No lines: no panel.
@@ -28,16 +35,16 @@ Alle apps lists every TV app. Holding OK puts one on the start screen or takes i
 ## Home key
 
 Short press opens Luwte. Holding it opens the quick panel of the TV, or the TV settings when the TV refuses that (the TCL does).
-Instellingen contains the profile chooser (only when the TV has other profiles), the TV settings, the black background (on by default), the Google start screen and a switch for the Home key. After "Google-startscherm openen" Luwte stays away until the next press on Home.
+Instellingen contains the profile chooser (only when the TV has other profiles), the TV settings, the black background (on by default), the start screen of the TV and a switch for the Home key. After "Startscherm van de tv openen" Luwte stays away until the next press on Home.
 
 ## Child mode
 
 Off until an adult sets a code of four digits under Instellingen. From then on the TV turns on in child mode, and stays in it until somebody enters the code. It returns when the TV turns off or with "Kindermodus" next to Instellingen.
 In child mode the allowed apps come first and the other tiles are grey with a small lock in the corner. OK on a grey tile asks for the code and then opens that app. Below the tiles are only Bronnen and Ontgrendelen: no Alle apps, no Instellingen, no menus, no moving.
-An app that opens in another way, such as with a shortcut button or by voice, is replaced by the start screen with the line "Kinderslot is actief". The screen never names parts of the TV that the family does not know, such as the Google start screen.
+An app that opens in another way, such as with a shortcut button or by voice, is replaced by the start screen with the line "Kinderslot is actief". Nothing on the start screen names parts of the TV that the family does not know, such as the Google start screen.
 Holding OK on an app shows "Mag in kindermodus" when unlocked.
 The code is entered on a keypad with the arrow keys or with the number keys of the remote. After four digits it is checked at once. After five wrong codes it takes a minute before the next try.
 
 ## Profiles
 
-This is about the profiles of Google, which the child mode makes unnecessary. With a code set, Luwte skips the question who is watching; "Wissel van profiel" still opens it. Without a code the TV asks as before. After an adult was chosen the screen is black for about a second and then Luwte appears; the Google start screen is not shown in between. After a long standby the TV asks again, and Luwte never covers that question. In a child profile Luwte never appears: the child gets the start screen of Google with the allowed apps, and Home stays there. Leaving it asks for the parent code.
+This is about the profiles of Google, which the child mode makes unnecessary. With a code set, Luwte skips the question who is watching; "Ander Google-profiel kiezen" still opens it. Without a code the TV asks as before. After an adult was chosen the screen is black for about a second and then Luwte appears; the Google start screen is not shown in between. After a long standby the TV asks again, and Luwte never covers that question. In a child profile Luwte never appears: the child gets the start screen of Google with the allowed apps, and Home stays there. Leaving it asks for the parent code.

@@ -33,16 +33,36 @@ import nl.rensjaspers.luwte.ui.theme.TextStyles
 
 @Composable
 fun MenuPanel(menu: OptionMenu) {
-    val list = rememberLazyListState()
-    LaunchedEffect(menu.selected) { list.animateScrollToItem((menu.selected - VISIBLE_BEFORE).coerceAtLeast(0)) }
     Box(Modifier.fillMaxSize().background(Palette.scrim), Alignment.Center) {
-        Column(Modifier.width(400.dp).heightIn(max = 440.dp).clip(RoundedCornerShape(20.dp)).background(LocalSurfaces.current.menu).padding(18.dp)) {
+        Column(Modifier.heightIn(max = 460.dp).clip(RoundedCornerShape(20.dp)).background(LocalSurfaces.current.menu).padding(18.dp)) {
             Text(menu.title, Modifier.padding(start = 14.dp, bottom = 10.dp), style = TextStyles.title, color = Palette.text)
-            LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                itemsIndexed(menu.options) { index, option -> MenuRow(option, index == menu.selected) }
+            Row {
+                MenuRows(menu, Modifier.width(364.dp))
+                if (menu.hasExplanations) {
+                    Explanation(menu.selectedExplanation)
+                }
             }
         }
     }
+}
+
+@Composable
+private fun MenuRows(menu: OptionMenu, modifier: Modifier) {
+    val list = rememberLazyListState()
+    LaunchedEffect(menu.selected) { list.animateScrollToItem((menu.selected - VISIBLE_BEFORE).coerceAtLeast(0)) }
+    LazyColumn(modifier, list, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        itemsIndexed(menu.options) { index, option -> MenuRow(option, index == menu.selected) }
+    }
+}
+
+@Composable
+private fun Explanation(text: String) {
+    Text(
+        text,
+        Modifier.width(300.dp).heightIn(min = 156.dp).padding(start = 28.dp, top = 12.dp, end = 10.dp),
+        style = TextStyles.body,
+        color = Palette.muted,
+    )
 }
 
 @Composable
@@ -53,9 +73,17 @@ private fun MenuRow(option: MenuOption, isFocused: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(option.label, Modifier.weight(1f), style = TextStyles.body, color = style.findContent(Palette.text), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (option.isChecked) {
-            Icon(Icons.Rounded.Check, contentDescription = "Aan", tint = style.findContent(Palette.text))
-        }
+        Mark(option.mark, style)
+    }
+}
+
+@Composable
+private fun Mark(mark: OptionMark, style: FocusStyle) {
+    when (mark) {
+        OptionMark.NONE -> Unit
+        OptionMark.CHOSEN -> Icon(Icons.Rounded.Check, contentDescription = "Gekozen", tint = style.findContent(Palette.text))
+        OptionMark.ON -> Text("Aan", style = TextStyles.label, color = style.findContent(Palette.active))
+        OptionMark.OFF -> Text("Uit", style = TextStyles.label, color = style.findContent(Palette.muted))
     }
 }
 

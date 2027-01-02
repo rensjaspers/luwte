@@ -20,18 +20,17 @@ class LauncherMenus(
     private val childLock: ChildLockPresenter,
 ) {
     fun createTileMenu(tile: HomeTile): OptionMenu {
-        val choices = tile.candidates.filter { tile.candidates.size > 1 }.map { app ->
-            MenuOption("Open ${app.label}", app == tile.app) { home.chooseApp(tile, app) }
-        }
         val edits = listOf(
-            MenuOption("Verplaatsen") { home.startMoving() },
-            MenuOption("Van startscherm halen") { home.removeTile(tile) },
+            MenuOption("Verplaatsen", "Schuif de tegel met de pijltjes naar links of rechts. Met OK of Terug zet je hem vast.") { home.startMoving() },
+            MenuOption("Van startscherm halen", "Alleen de tegel verdwijnt. De app blijft op de tv en staat bij Alle apps.") { home.removeTile(tile) },
         )
-        return OptionMenu(tile.app.label, choices + edits + childLock.createAppOptions(tile.app))
+        return OptionMenu(tile.app.label, createAppChoices(tile) + edits + childLock.createAppOptions(tile.app))
     }
 
     fun createAppMenu(app: InstalledApp, isPinned: Boolean): OptionMenu {
-        return OptionMenu(app.label, listOf(MenuOption("Op startscherm", isPinned) { apps.togglePin(app) }) + childLock.createAppOptions(app))
+        val explanation = "Aan: de app heeft een tegel op het startscherm.\nUit: de app staat nog wel hier, bij Alle apps."
+        val pin = MenuOption.createSwitch("Op startscherm", explanation, isPinned) { apps.togglePin(app) }
+        return OptionMenu(app.label, listOf(pin) + childLock.createAppOptions(app))
     }
 
     fun createSourceMenu(sources: List<VideoSource>): OptionMenu {
@@ -40,19 +39,54 @@ class LauncherMenus(
 
     fun createSettingsMenu(): OptionMenu = OptionMenu(
         "Instellingen",
-        childLock.createSettingsOptions() + createProfileOptions() + listOf(
-            MenuOption("Instellingen van de tv") { opener.openSettings() },
-            MenuOption("Echt zwarte achtergrond", appearance.isPureBlack.value) { appearance.setPureBlack(!appearance.isPureBlack.value) },
-            MenuOption("Google-startscherm openen") { openOtherHome() },
-            MenuOption("Home-knop opent Luwte", guard.isEnabled) { guard.setEnabled(!guard.isEnabled) },
-        ),
+        childLock.createSettingsOptions() + createScreenOptions() + createProfileOptions() + createHomeOptions(),
     )
+
+    private fun createAppChoices(tile: HomeTile): List<MenuOption> {
+        if (tile.candidates.size < 2) {
+            return emptyList()
+        }
+        return tile.candidates.map { app ->
+            MenuOption.createChoice("Tegel opent ${app.label}", "Met OK kies je welke app deze tegel voortaan opent. Het vinkje staat bij de huidige keuze.", app == tile.app) {
+                home.chooseApp(tile, app)
+            }
+        }
+    }
+
+    private fun createScreenOptions(): List<MenuOption> {
+        val isPureBlack = appearance.isPureBlack.value
+        return listOf(
+            MenuOption("Instellingen van de tv", "Beeld, geluid, wifi en alles wat verder bij de tv zelf hoort.") { opener.openSettings() },
+            MenuOption.createSwitch("Zwarte achtergrond", "Aan: helemaal zwart, zodat het scherm donker blijft.\nUit: donkerblauw.", isPureBlack) {
+                appearance.setPureBlack(!isPureBlack)
+            },
+        )
+    }
 
     private fun createProfileOptions(): List<MenuOption> {
         if (!viewer.hasProfiles()) {
             return emptyList()
         }
-        return listOf(MenuOption("Wissel van profiel") { viewer.recordChoosing() })
+        val explanation = "Opent het keuzescherm met de Google-profielen op deze tv. Elk profiel heeft eigen apps en accounts. Dit staat los van het kinderslot."
+        return listOf(MenuOption("Ander Google-profiel kiezen", explanation) { viewer.recordChoosing() })
+    }
+
+    private fun createHomeOptions(): List<MenuOption> {
+        val isEnabled = guard.isEnabled
+        return listOf(
+            MenuOption("Startscherm van de tv openen", explainOtherHome(isEnabled)) { openOtherHome() },
+            MenuOption.createSwitch("Home-knop opent Luwte", "Aan: Home brengt je naar dit rustige startscherm.\nUit: Home opent het startscherm van de tv zelf. Het kinderslot werkt dan niet.", isEnabled) {
+                guard.setEnabled(!isEnabled)
+            },
+        )
+    }
+
+    private fun explainOtherHome(isReturning: Boolean): String {
+        val explanation = "Het startscherm dat bij de tv hoort, met reclame en aanbevelingen."
+        if (!isReturning) {
+            return explanation
+        }
+        return "$explanation Met de Home-knop ben je weer terug in Luwte."
     }
 
     private fun openOtherHome() {
