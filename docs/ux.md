@@ -39,7 +39,7 @@ Instellingen contains the profile chooser (only when the TV has other profiles),
 
 ## Remotes on a phone
 
-A remote on a phone or in Home Assistant can open an app by name, like OK on a tile. It does nothing while the TV asks who is watching, in a Google child profile, or until Luwte has seen that an adult is watching; after an update that takes one press on Home. In child mode an app that is not allowed is replaced by the start screen with "Kinderslot is actief".
+A remote on a phone or in Home Assistant can open an app by name, like OK on a tile. It does nothing while the TV asks who is watching, in a Google child profile, or until Luwte has seen that an adult is watching; after an update that takes one press on Home, or with a code set turning the TV off and on once. In child mode an app that is not allowed is replaced by the start screen with "Kinderslot is actief".
 
 ## Child mode
 
