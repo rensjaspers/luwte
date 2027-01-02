@@ -37,6 +37,10 @@ Alle apps lists every TV app. Holding OK puts one on the start screen or takes i
 Short press opens Luwte. Holding it opens the quick panel of the TV, or the TV settings when the TV refuses that (the TCL does).
 Instellingen contains the profile chooser (only when the TV has other profiles), the TV settings, the black background (on by default), the start screen of the TV and a switch for the Home key. After "Startscherm van de tv openen" Luwte stays away until the next press on Home.
 
+## Remotes on a phone
+
+A remote on a phone or in Home Assistant can open an app by name, like OK on a tile. It does nothing while the TV asks who is watching, in a Google child profile, or until Luwte has seen that an adult is watching; after an update that takes one press on Home. In child mode an app that is not allowed is replaced by the start screen with "Kinderslot is actief".
+
 ## Child mode
 
 Off until an adult sets a code of four digits under Instellingen. From then on the TV turns on in child mode, and stays in it until somebody enters the code. It returns when the TV turns off or with "Kindermodus" next to Instellingen.
