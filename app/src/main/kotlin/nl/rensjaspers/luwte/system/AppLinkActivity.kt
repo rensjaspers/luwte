@@ -14,7 +14,7 @@ class AppLinkActivity : Activity() {
     private fun openRequestedApp() {
         val packageName = intent.data?.takeIf { it.isHierarchical }?.getQueryParameter("id") ?: return
         val container = (application as LuwteApplication).container
-        if (container.viewer.canOpenApps()) {
+        if (container.viewer.isAdult()) {
             container.opener.openApp(packageName)
         }
     }

@@ -81,7 +81,7 @@ The feed travels over plain HTTP on the home network, like the rest of Home Assi
 
 Remotes such as the Android TV Remote integration of Home Assistant ask for an app with `market://launch?id=<package>`.
 Without an app that handles this link the TV ignores the request. `AppLinkActivity` handles it and opens the app like a tile does.
-It has no `BROWSABLE` category, so a web page cannot use it, and it does nothing while the TV asks who is watching. A blocked app is replaced by `LockKeeper`, as with a shortcut button.
+It has no `BROWSABLE` category, so a web page cannot use it, and it only works when `ViewerGuard` knows that an adult is watching. A blocked app is replaced by `LockKeeper`, as with a shortcut button.
 
     adb shell am start -a android.intent.action.VIEW -d 'market://launch?id=com.netflix.ninja'
 
