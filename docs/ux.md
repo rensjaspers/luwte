@@ -35,7 +35,7 @@ Alle apps lists every TV app. Holding OK puts one on the start screen or takes i
 ## Home key
 
 Short press opens Luwte. Holding it opens the quick panel of the TV, or the TV settings when the TV refuses that (the TCL does).
-Instellingen contains the profile chooser (only when the TV has other profiles), the TV settings, the black background (on by default), the Google start screen and a switch for the Home key. After "Startscherm van de tv openen" Luwte stays away until the next press on Home.
+Instellingen contains the profile chooser (only when the TV has other profiles), the TV settings, the black background (on by default), the start screen of the TV and a switch for the Home key. After "Startscherm van de tv openen" Luwte stays away until the next press on Home.
 
 ## Child mode
 

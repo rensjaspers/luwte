@@ -17,7 +17,7 @@ class ChildLockPresenter(private val lock: ChildLock, private val pin: PinPresen
 
     fun createSettingsOptions(): List<MenuOption> {
         if (!lock.isEnabled) {
-            return listOf(MenuOption("Kinderslot instellen", "Kies een code. Daarna gaat de tv altijd aan in kindermodus: alleen de apps die jij toestaat openen zonder code.") { askNewCode() })
+            return listOf(MenuOption("Kinderslot instellen", "Kies een code van vier cijfers. Daarna gaat de tv aan in kindermodus: alleen toegestane apps openen zonder code.") { askNewCode() })
         }
         return listOf(
             MenuOption("Code van kinderslot wijzigen", "Voer eerst de huidige code in en kies dan een nieuwe. Het kinderslot blijft aan.") { askToUnlock("Huidige code", ::askNewCode) },
@@ -29,7 +29,7 @@ class ChildLockPresenter(private val lock: ChildLock, private val pin: PinPresen
         if (!lock.isEnabled) {
             return emptyList()
         }
-        val explanation = "Aan: kinderen openen deze app zonder code.\nUit: de app is op slot en vraagt om de code."
+        val explanation = "Aan: kinderen openen deze app zonder code.\nUit: de app is op slot tot iemand de code invoert."
         return listOf(MenuOption.createSwitch("Mag in kindermodus", explanation, lock.isAllowed(app.packageName)) { lock.toggleApp(app.packageName) })
     }
 

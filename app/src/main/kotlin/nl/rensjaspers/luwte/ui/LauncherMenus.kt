@@ -21,14 +21,14 @@ class LauncherMenus(
 ) {
     fun createTileMenu(tile: HomeTile): OptionMenu {
         val edits = listOf(
-            MenuOption("Verplaatsen", "Schuif de tegel met de pijltjes naar links of rechts. Met OK zet je hem vast.") { home.startMoving() },
+            MenuOption("Verplaatsen", "Schuif de tegel met de pijltjes naar links of rechts. Met OK of Terug zet je hem vast.") { home.startMoving() },
             MenuOption("Van startscherm halen", "Alleen de tegel verdwijnt. De app blijft op de tv en staat bij Alle apps.") { home.removeTile(tile) },
         )
         return OptionMenu(tile.app.label, createAppChoices(tile) + edits + childLock.createAppOptions(tile.app))
     }
 
     fun createAppMenu(app: InstalledApp, isPinned: Boolean): OptionMenu {
-        val explanation = "Aan: de app heeft een tegel op het startscherm.\nUit: je vindt de app alleen hier, bij Alle apps."
+        val explanation = "Aan: de app heeft een tegel op het startscherm.\nUit: de app staat nog wel hier, bij Alle apps."
         val pin = MenuOption.createSwitch("Op startscherm", explanation, isPinned) { apps.togglePin(app) }
         return OptionMenu(app.label, listOf(pin) + childLock.createAppOptions(app))
     }
@@ -47,7 +47,7 @@ class LauncherMenus(
             return emptyList()
         }
         return tile.candidates.map { app ->
-            MenuOption.createChoice("Tegel opent ${app.label}", "Kies welke app deze tegel voortaan opent. Het vinkje staat bij de huidige keuze.", app == tile.app) {
+            MenuOption.createChoice("Tegel opent ${app.label}", "Met OK kies je welke app deze tegel voortaan opent. Het vinkje staat bij de huidige keuze.", app == tile.app) {
                 home.chooseApp(tile, app)
             }
         }
