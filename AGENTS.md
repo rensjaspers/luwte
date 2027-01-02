@@ -38,7 +38,7 @@ Luwte has its own child lock, so a family can stay in one TV profile and still r
   the front app when the screen goes off or on, because an app that was already open gives no new event.
 - `AppGate` blocks whatever can be started as an app, the TV settings and the Google launcher. Packages that handle HDMI inputs are never
   blocked. Other windows, such as the volume bar, the screensaver and the assistant, cannot be started as an app and stay allowed.
-- With a lock Luwte also replaces a profile chooser that Google opens by itself. "Wissel van profiel" still works.
+- With a lock Luwte also replaces a profile chooser that Google opens by itself. "Ander Google-profiel kiezen" still works.
 
 It is weaker than a Google child profile. Apps run under the accounts of the adult, a blocked app can be visible for a moment before Luwte
 returns, and Google's time limits do not apply. When Luwte fails to start three times or "Home-knop opent Luwte" is off, the lock does not
