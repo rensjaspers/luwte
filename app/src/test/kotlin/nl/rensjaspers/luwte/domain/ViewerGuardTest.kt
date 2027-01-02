@@ -48,4 +48,15 @@ class ViewerGuardTest {
         assertTrue(viewer.confirmAdult())
         assertTrue(viewer.isAdult())
     }
+
+    @Test
+    fun `opens no apps during the choice or for a child profile`() {
+        assertTrue(viewer.canOpenApps())
+        viewer.recordChoosing()
+        assertFalse(viewer.canOpenApps())
+        viewer.confirmAdult()
+        assertTrue(viewer.canOpenApps())
+        profiles.childActive = true
+        assertFalse(viewer.canOpenApps())
+    }
 }

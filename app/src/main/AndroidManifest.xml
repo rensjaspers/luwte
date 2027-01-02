@@ -63,6 +63,21 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".system.AppLinkActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:host="launch"
+                    android:scheme="market" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".system.HomeKeyService"
             android:exported="false"
